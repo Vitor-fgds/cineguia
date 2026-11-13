@@ -128,7 +128,7 @@ Testes de integração: cada filtro, 404 de filme inexistente, busca sem acento 
 ---
 
 
-## [ ] Fase 5 — API administrativa (executáveis) · `fase/05-api-admin`
+## [x] Fase 5 — API administrativa (executáveis) · `fase/05-api-admin`
 
 ```
 Fase 5. Use a skill spring-api-padroes. Implemente RF12–RF18 e RF19 só por URL, com RN01–RN07.
