@@ -1,0 +1,23 @@
+# Segredos
+.env
+*.env.local
+
+# Backend
+backend/target/
+backend/uploads/
+uploads/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# IDEs e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Claude Code (configurações pessoais; as do projeto ficam em .claude/settings.json)
+.claude/settings.local.json

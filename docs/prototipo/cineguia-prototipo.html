@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineGuia | Ache o filme certo em poucos cliques</title>
+<meta name="description" content="Catálogo web de filmes: busque, filtre por gênero e classificação, leia a sinopse e vá direto ao streaming.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens do design system DJVI ===== */
+:root{
+  --surface:#f3f5f4;--surface-raised:#ffffff;--ink:#11242f;--ink-muted:#52616b;--line:#dde2e0;
+  --brand:#11242f;--on-brand:#f3f5f4;--accent:#e3a21a;--on-accent:#11242f;--focus:#11242f;
+  --positive:#1d6b47;--negative:#a62e1f;--ambar-suave:#fbf1dc;--petroleo:#2c5566;--petroleo-escuro:#1c3a49;--salvia:#c9d6d3;
+  --font-display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --font-sans:"Hanken Grotesk",system-ui,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --text-display-xl:500 56px/60px var(--font-display);--text-display-lg:500 40px/46px var(--font-display);
+  --text-heading:500 28px/34px var(--font-display);--text-subheading:500 20px/28px var(--font-display);
+  --text-body-lg:400 18px/28px var(--font-sans);--text-body:400 16px/26px var(--font-sans);
+  --text-body-strong:600 16px/26px var(--font-sans);--text-small:400 14px/22px var(--font-sans);
+  --text-label:500 12px/16px var(--font-mono);--text-code:400 14px/22px var(--font-mono);
+  --gutter:clamp(16px,4vw,40px);
+}
+.escuro{--surface:#11242f;--surface-raised:#1a3340;--ink:#f3f5f4;--ink-muted:#b4c1c8;--line:#2d4653;--brand:#f3f5f4;--on-brand:#11242f;--focus:#e3a21a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--surface);color:var(--ink);font:var(--text-body);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--ink)}a:hover{color:var(--ink-muted)}
+img{max-width:100%}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pular{position:absolute;left:8px;top:-60px;z-index:100;background:var(--accent);color:var(--on-accent);padding:10px 16px;font-weight:600}
+.pular:focus{top:8px}
+.t-display-xl{font:var(--text-display-xl);letter-spacing:-.015em}
+.t-display-lg{font:var(--text-display-lg);letter-spacing:-.01em}
+.t-heading{font:var(--text-heading)}.t-subheading{font:var(--text-subheading)}
+.t-body-lg{font:var(--text-body-lg)}.t-small{font:var(--text-small)}
+.t-label{font:var(--text-label);letter-spacing:.08em;text-transform:uppercase}
+.t-code{font:var(--text-code)}
+.mudo{color:var(--ink-muted)}
+.container{max-width:1200px;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);width:100%}
+.rotulo{display:flex;align-items:center;gap:10px;color:var(--ink-muted)}
+.rotulo::before{content:"";width:10px;height:10px;background:var(--accent);flex:none}
+.pilha{display:flex;flex-direction:column}
+.secao{padding-top:clamp(56px,7vw,96px)}
+.secao__cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:32px}
+.secao__cab h2{font:var(--text-display-lg);font-size:clamp(28px,3.6vw,44px);line-height:1.1;margin-top:12px}
+
+/* ===== Componentes (DJVI) ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:var(--text-body-strong);padding:10px 24px;min-height:44px;border:2px solid var(--brand);border-radius:0;cursor:pointer;text-decoration:none;transition:background-color .12s ease,color .12s ease;background:var(--brand);color:var(--on-brand);white-space:nowrap}
+.btn:hover{background:var(--ink-muted);border-color:var(--ink-muted);color:var(--on-brand)}
+.btn:active{transform:translateY(1px)}
+.btn--sm{font:600 14px/22px var(--font-sans);padding:6px 16px;min-height:40px}
+.btn--lg{font:600 18px/28px var(--font-sans);padding:14px 32px}
+.btn--secundario{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn--secundario:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent);filter:brightness(.92)}
+.btn--contorno{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn--contorno:hover{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.btn--perigo{background:var(--negative);border-color:var(--negative);color:#fff}
+.btn--perigo:hover{background:#86251a;border-color:#86251a;color:#fff}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed;pointer-events:none}
+.btn--bloco{width:100%}
+.link-botao{background:none;border:0;padding:10px 0;font:600 14px/22px var(--font-sans);color:var(--ink);text-decoration:underline;cursor:pointer}
+.campo{display:flex;flex-direction:column;gap:4px}
+.campo__rotulo{font:600 14px/22px var(--font-sans);color:var(--ink)}
+.campo__rotulo small{font-weight:400;color:var(--ink-muted);font-size:14px}
+.controle{font:var(--text-body);color:var(--ink);background:var(--surface-raised);border:1px solid var(--ink-muted);border-radius:2px;padding:9px 12px;width:100%;margin:0;min-height:44px}
+.controle::placeholder{color:var(--ink-muted)}
+.controle[aria-invalid="true"]{border-color:var(--negative);box-shadow:inset 0 0 0 1px var(--negative)}
+textarea.controle{resize:vertical;min-height:110px}
+.campo__dica{font:var(--text-small);color:var(--ink-muted)}
+.campo__erro{font:600 14px/22px var(--font-sans);color:var(--negative)}
+.campo__erro::before{content:"Erro: "}
+.selecao{position:relative}
+.selecao select{appearance:none;-webkit-appearance:none;padding-right:40px}
+.selecao::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.marcar{display:inline-flex;gap:8px;align-items:flex-start;font:var(--text-body);color:var(--ink);cursor:pointer;min-height:32px}
+.marcar input{appearance:none;-webkit-appearance:none;margin:3px 0 0;width:20px;height:20px;flex:none;border:1px solid var(--ink-muted);background:var(--surface-raised);border-radius:2px;display:grid;place-content:center;cursor:pointer}
+.marcar input::after{content:"";width:10px;height:5px;border-left:2px solid var(--on-brand);border-bottom:2px solid var(--on-brand);transform:translate(0,-1px) rotate(-45deg);opacity:0}
+.marcar input:checked{background:var(--brand);border-color:var(--brand)}
+.marcar input:checked::after{opacity:1}
+.etiqueta{display:inline-flex;align-items:center;font:var(--text-label);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border:1px solid var(--ink-muted);border-radius:2px;color:var(--ink);background:transparent;text-decoration:none}
+a.etiqueta:hover{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.selo-texto{display:inline-block;font:600 14px/22px var(--font-sans);padding:0 8px;border:1px solid var(--ink-muted);border-radius:2px;color:var(--ink)}
+.selo-texto--positivo{border-color:var(--positive);color:var(--positive)}
+.selo-texto--ambar{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cartao{background:var(--surface-raised);border:1px solid var(--line);padding:24px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;border:1px solid var(--ink-muted);border-radius:999px;background:#fff;color:var(--ink);font:600 14px/22px var(--font-sans);cursor:pointer;white-space:nowrap;text-decoration:none}
+.chip:hover{background:var(--ambar-suave);color:var(--ink)}
+.chip[aria-pressed="true"],.chip[aria-current="page"]{background:#11242f;border-color:#11242f;color:#f3f5f4}
+.chip__qtd{font:500 12px/1 var(--font-mono);opacity:.8}
+.segmentos{display:flex}
+.segmentos button{min-height:44px;padding:8px 16px;border:1px solid var(--ink-muted);background:#fff;color:var(--ink);font:600 14px/22px var(--font-sans);cursor:pointer}
+.segmentos button+button{margin-left:-1px}
+.segmentos button[aria-pressed="true"]{background:#11242f;border-color:#11242f;color:#f3f5f4;position:relative}
+
+/* ===== Cabeçalho público ===== */
+.topo{position:sticky;top:0;z-index:30;background:#11242f;color:var(--ink);border-bottom:1px solid var(--line)}
+.topo__linha{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding-top:12px;padding-bottom:12px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.marca:hover{color:var(--ink)}
+.marca__simbolo{position:relative;display:block;width:34px;height:34px;flex:none}
+.marca__simbolo::before{content:"";position:absolute;left:0;bottom:0;width:28px;height:28px;border-radius:50%;border:6px solid currentColor;box-sizing:border-box}
+.marca__simbolo::after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;background:var(--accent)}
+.marca__nome{font:500 24px/1 var(--font-display);letter-spacing:-.01em}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;font:600 15px/22px var(--font-sans)}
+.nav a:not(.btn){text-decoration:none;padding:10px 2px;border-bottom:2px solid transparent}
+.nav a:not(.btn):hover{color:var(--ink);border-bottom-color:var(--accent)}
+.nav a[aria-current="page"]{border-bottom-color:var(--accent)}
+.menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--ink-muted);background:transparent;color:var(--ink);font:600 14px/22px var(--font-sans);cursor:pointer}
+.menu-btn__barras{display:flex;flex-direction:column;gap:4px}
+.menu-btn__barras span{display:block;width:18px;height:2px;background:currentColor}
+.menu-btn__barras span:last-child{width:12px;background:var(--accent)}
+@media (max-width:860px){
+  .menu-btn{display:inline-flex}
+  .nav{display:none;width:100%;flex-direction:column;align-items:stretch;gap:0;padding-bottom:8px}
+  .nav.aberto{display:flex}
+  .nav a:not(.btn){padding:12px 0;border-bottom:1px solid var(--line)}
+  .nav a[aria-current="page"]{border-bottom-color:var(--accent)}
+  .nav .btn{margin-top:12px}
+}
+
+/* ===== Capas geométricas ===== */
+.poster{position:relative;display:block;aspect-ratio:2/3;overflow:hidden;width:100%}
+.poster__c,.poster__q{position:absolute;display:block;aspect-ratio:1}
+.poster__q{width:14%}
+.poster__t{position:absolute;left:0;bottom:0;max-width:88%;padding:10px 12px;font:500 18px/1.05 var(--font-display)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster--mini .poster__t{display:none}
+.selo{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 var(--font-mono)}
+.selo--p{width:24px;height:24px;font-size:11px}
+.selo--g{width:44px;height:44px;font-size:15px}
+
+/* ===== Cartão de filme ===== */
+.grade-filmes{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px}
+.grade-filmes>li{display:flex}
+.card-filme{flex:1;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);transition:transform .12s ease-out,border-color .12s ease-out}
+.card-filme:hover{transform:translateY(-3px);border-color:var(--ink-muted);color:var(--ink)}
+.card-filme__corpo{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;flex-grow:1}
+.card-filme__topo{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-filme__titulo{font:500 18px/24px var(--font-display)}
+.card-filme__meta{font:var(--text-small);color:var(--ink-muted)}
+.nota{display:flex;align-items:center;gap:10px;margin-top:auto;font:500 14px/22px var(--font-mono)}
+.nota__barra{position:relative;display:block;width:64px;height:6px;background:var(--line)}
+.nota__barra span{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+@media (max-width:560px){
+  .grade-filmes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .card-filme__corpo{padding:10px 12px 12px;gap:6px}
+  .card-filme__titulo{font-size:16px;line-height:20px}
+  .poster__t{font-size:15px;padding:8px 10px}
+  .nota__barra{display:none}
+}
+
+/* ===== Início ===== */
+.hero{position:relative;overflow:hidden;background:#11242f;color:var(--ink);padding:clamp(48px,6vw,88px) 0 clamp(56px,7vw,96px)}
+.hero__forma1{position:absolute;right:-160px;top:-200px;width:560px;height:560px;border-radius:50%;border:48px solid #1c3a49}
+.hero__forma2{position:absolute;left:-90px;bottom:-120px;width:260px;height:260px;border-radius:50%;background:#1c3a49}
+.hero__grade{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:clamp(40px,5vw,72px);align-items:center}
+.hero h1{font:var(--text-display-xl);font-size:clamp(38px,5.2vw,64px);line-height:1.04;letter-spacing:-.015em;text-wrap:balance}
+.busca-hero{--surface:#f3f5f4;--surface-raised:#fff;--ink:#11242f;--ink-muted:#52616b;--line:#dde2e0;--brand:#11242f;--on-brand:#f3f5f4;--focus:#11242f;display:flex;flex-direction:column;gap:16px;padding:24px;background:#fff;color:#11242f;border-radius:0 0 0 40px}
+.busca-hero__linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:16px;align-items:end}
+.composicao{position:relative;width:100%;max-width:520px;justify-self:center;aspect-ratio:1}
+.composicao__capa{position:absolute;width:42%;border:6px solid #f3f5f4;background:#f3f5f4;text-decoration:none;transition:transform .2s ease-out}
+.composicao__capa:hover{transform:translateY(-6px)}
+@media (max-width:560px){.composicao{display:none}}
+.passos{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+.passos li{display:flex;flex-direction:column;gap:14px;padding:28px;background:#fff;border:1px solid var(--line)}
+.passos li:first-child{border-radius:0 0 0 48px}.passos li:last-child{border-radius:0 48px 0 0}
+.num{width:56px;height:56px;display:flex;align-items:center;justify-content:center;font:500 22px/1 var(--font-display);flex:none}
+.atalhos{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.atalho{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:120px;padding:20px;text-decoration:none;border:1px solid var(--line);transition:transform .12s ease-out}
+.atalho:hover{transform:translateY(-3px)}
+.atalho__forma{position:absolute;right:-18px;top:-18px;width:72px;height:72px}
+.faixa-ambar{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:24px 48px;align-items:center;padding:clamp(28px,4vw,48px);background:#e3a21a;color:#11242f;border-radius:0 0 120px 0}
+.faixa-ambar .btn{--brand:#11242f;--on-brand:#f3f5f4}
+
+/* ===== Cabeçalho de página ===== */
+.cab-pagina{position:relative;overflow:hidden;background:#fff;border-bottom:1px solid var(--line);padding:clamp(32px,4vw,48px) 0}
+.cab-pagina__forma{position:absolute;right:6%;top:-60px;width:180px;height:180px;border-radius:50%;border:22px solid var(--surface)}
+.cab-pagina h1{font:var(--text-display-lg);font-size:clamp(32px,4vw,48px);line-height:1.08;margin:12px 0}
+.migalhas{display:flex;flex-wrap:wrap;gap:8px;font:var(--text-small);color:var(--ink-muted)}
+.migalhas a{color:var(--ink-muted)}
+
+/* ===== Catálogo ===== */
+.layout-catalogo{display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px;padding-top:clamp(28px,4vw,48px);padding-bottom:clamp(64px,7vw,96px)}
+.filtros{flex:1 1 260px;display:flex;flex-direction:column;gap:20px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:0 0 0 40px}
+.filtros__cab{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.legenda{margin:0;padding:16px 0 0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--line)}
+.legenda li{display:flex;align-items:center;gap:8px;font:var(--text-small)}
+.resultados{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.resultados__barra{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.paginacao{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;border-top:1px solid var(--line)}
+.paginacao__botoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pag{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;color:var(--ink);font:500 15px/1 var(--font-mono);cursor:pointer}
+.pag:hover{border-color:var(--ink)}
+.pag[aria-current="page"]{background:#11242f;border-color:#11242f;color:#f3f5f4}
+.vazio{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:48px 40px;background:#fff;border:1px dashed var(--ink-muted);border-radius:0 0 96px 0}
+.vazio__forma{position:relative;display:block;width:72px;height:72px}
+.vazio__forma::before{content:"";position:absolute;left:0;top:0;width:56px;height:56px;border-radius:50%;border:8px solid #11242f}
+.vazio__forma::after{content:"";position:absolute;right:0;bottom:0;width:22px;height:22px;background:var(--accent)}
+.filtros__alternar{display:none}
+@media (max-width:860px){
+  .filtros{gap:16px;padding:20px}
+  .filtros__alternar{display:inline-flex}
+  .filtros__extra{display:none}
+  .filtros.aberto .filtros__extra{display:flex}
+}
+@media (max-width:560px){.filtros{border-radius:0}.vazio{padding:32px 20px}}
+
+/* ===== Detalhe ===== */
+.detalhe{position:relative;overflow:hidden;background:#11242f;color:var(--ink);padding:28px 0 clamp(56px,7vw,88px)}
+.detalhe__forma{position:absolute;right:-200px;top:-120px;width:620px;height:620px;border-radius:50%;background:#1c3a49}
+.detalhe__grade{position:relative;display:flex;flex-wrap:wrap;gap:clamp(32px,5vw,64px);align-items:flex-start;margin-top:32px}
+.detalhe__capa{flex:0 1 340px;min-width:220px;border:8px solid #f3f5f4;background:#f3f5f4}
+.detalhe__capa .poster__t{font-size:30px;padding:16px 18px}
+.detalhe__dados{flex:999 1 440px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.detalhe h1{font:var(--text-display-xl);font-size:clamp(38px,5.4vw,68px);line-height:1.02;letter-spacing:-.015em}
+.fatos{margin:0;display:flex;flex-wrap:wrap;gap:12px}
+.fatos>div{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid var(--line);min-width:110px}
+.fatos dd{margin:0;font:500 20px/28px var(--font-mono);display:flex;align-items:center;gap:10px}
+.assistir{display:flex;flex-direction:column;gap:12px;padding:24px;background:#1a3340;border-radius:0 0 0 40px}
+.ficha{margin:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line)}
+.ficha>div{display:grid;grid-template-columns:minmax(140px,1fr) 2fr;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.ficha>div:last-child{border-bottom:0}
+.ficha dt{font:var(--text-body-strong)}.ficha dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:560px){.ficha>div{grid-template-columns:1fr;gap:2px}.detalhe__capa{flex-basis:100%;max-width:260px}}
+
+/* ===== Gênero ===== */
+.faixa-genero{position:relative;overflow:hidden;background:#e3a21a;color:#11242f;padding:clamp(36px,5vw,64px) 0}
+.faixa-genero .migalhas,.faixa-genero .migalhas a{color:#3d3010}
+.faixa-genero h1{font:var(--text-display-xl);font-size:clamp(38px,5.4vw,68px);line-height:1.02;margin-top:8px}
+.barra-generos{background:#fff;border-bottom:1px solid var(--line);padding:16px 0}
+.barra-generos .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+@media (min-width:861px){.barra-generos .chips{flex-wrap:wrap}}
+
+/* ===== Rodapé ===== */
+.rodape{background:#11242f;color:var(--ink);padding:56px 0 32px;margin-top:0}
+.rodape__grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:32px}
+.rodape a{text-decoration:none}.rodape a:hover{text-decoration:underline;color:var(--ink)}
+.rodape__base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font:var(--text-small);color:var(--ink-muted)}
+.ponto-verde{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5cc48f;margin-right:8px}
+
+/* ===== Login ===== */
+.login{min-height:100vh;display:flex;flex-wrap:wrap}
+.login__marca{position:relative;overflow:hidden;flex:1 1 420px;display:flex;flex-direction:column;justify-content:space-between;gap:48px;padding:clamp(32px,5vw,64px);background:#11242f;color:var(--ink)}
+.login__form{flex:1 1 480px;display:flex;align-items:center;justify-content:center;padding:clamp(32px,5vw,64px) var(--gutter)}
+.login__caixa{width:100%;max-width:440px;display:flex;flex-direction:column;gap:24px}
+@media (max-width:860px){.login__marca{gap:24px}.login__marca .login__lista{display:none}}
+
+/* ===== Aviso (toast) e diálogo ===== */
+.aviso{display:flex;gap:12px;align-items:baseline;background:#fff;border:1px solid #11242f;padding:14px 18px;font:var(--text-small);color:#11242f;box-shadow:none}
+.aviso__status{font:var(--text-label);letter-spacing:.08em;text-transform:uppercase;flex:none}
+.aviso--positivo .aviso__status{color:var(--positive)}.aviso--negativo .aviso__status{color:var(--negative)}
+.aviso--negativo{border-color:var(--negative)}
+.aviso button{margin-left:auto;background:none;border:0;padding:0 0 0 8px;font:600 14px/22px var(--font-sans);color:#11242f;text-decoration:underline;cursor:pointer}
+#avisos{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:min(420px,calc(100vw - 32px))}
+.fundo-dialogo{position:fixed;inset:0;background:rgba(17,36,47,.6);display:grid;place-items:center;padding:16px;z-index:70}
+.dialogo{background:#fff;color:#11242f;border:1px solid #11242f;width:100%;max-width:480px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.dialogo h2{font:var(--text-heading)}
+.dialogo__acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+
+/* ===== Administração ===== */
+.adm-topo{background:#11242f;color:var(--ink);border-bottom:1px solid var(--line);padding:10px clamp(16px,3vw,32px)}
+.adm-topo__linha{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.adm-topo .marca__simbolo{width:30px;height:30px}.adm-topo .marca__simbolo::before{width:24px;height:24px;border-width:5px}.adm-topo .marca__simbolo::after{width:9px;height:9px}
+.adm-topo .marca__nome{font-size:22px}
+.usuario{display:flex;align-items:center;gap:10px;font:var(--text-small)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#e3a21a;color:#11242f;display:flex;align-items:center;justify-content:center;font:500 16px/1 var(--font-display);flex:none}
+.adm-corpo{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px;padding:24px clamp(16px,3vw,32px) 48px;max-width:1440px;margin:0 auto}
+.adm-menu{flex:1 1 220px;display:flex;flex-direction:column;gap:4px;padding:12px;background:#fff;border:1px solid var(--line)}
+.adm-menu a{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;text-decoration:none;color:var(--ink);font:600 15px/22px var(--font-sans);white-space:nowrap}
+.adm-menu a::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #11242f;flex:none}
+.adm-menu a:hover{background:var(--surface);color:var(--ink)}
+.adm-menu a[aria-current="page"]{background:var(--ambar-suave)}
+.adm-menu a[aria-current="page"]::before{border-radius:0;border:0;background:var(--accent)}
+.adm-menu a.adm-menu__novo::before{content:"+";border:0;border-radius:0;width:10px;height:auto;font:500 18px/1 var(--font-mono);background:none}
+.adm-menu a.adm-menu__site{color:var(--ink-muted)}.adm-menu a.adm-menu__site::before{display:none}
+.adm-menu hr{border:0;border-top:1px solid var(--line);margin:8px 0;width:100%}
+.adm-conteudo{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.adm-titulo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.adm-titulo h1{font:var(--text-display-lg);font-size:clamp(30px,3.4vw,40px);line-height:1.1;margin:6px 0}
+@media (max-width:860px){
+  .adm-menu{flex-direction:row;flex-basis:100%;overflow-x:auto;padding:6px}
+  .adm-menu hr{display:none}
+  .sessao-info{display:none}
+}
+.numeros{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px}
+.numeros li{display:flex;flex-direction:column;gap:8px;padding:20px 24px;background:#fff;border:1px solid var(--line)}
+.numeros strong{font:500 40px/1 var(--font-mono)}
+.grade-atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.atalho-adm{display:flex;align-items:center;gap:16px;padding:20px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .12s ease-out}
+.atalho-adm:hover{transform:translateY(-3px);color:var(--ink)}
+.caixa-tabela{overflow-x:auto;background:#fff;border:1px solid var(--line)}
+.tabela{width:100%;border-collapse:collapse}
+.tabela th{font:600 13px/18px var(--font-sans);color:var(--ink-muted);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tabela td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tabela tbody tr:last-child td{border-bottom:0}
+.tabela tbody tr:hover{background:#fafbfa}
+.acoes{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.acao{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--ink-muted);background:#fff;color:var(--ink);font:600 14px/22px var(--font-sans);text-decoration:none;cursor:pointer}
+.acao:hover{background:#11242f;border-color:#11242f;color:#f3f5f4}
+.acao--excluir{border-color:var(--negative);color:var(--negative)}
+.acao--excluir:hover{background:var(--negative);border-color:var(--negative);color:#fff}
+.filme-celula{display:flex;align-items:center;gap:12px}
+.filme-celula .poster{width:36px;flex:none}
+@media (max-width:700px){
+  .tabela--cartoes{min-width:0!important}
+  .tabela--cartoes thead{display:none}
+  .tabela--cartoes tr{display:block;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .tabela--cartoes td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border:0;text-align:right}
+  .tabela--cartoes td::before{content:attr(data-rotulo);font:600 13px/18px var(--font-sans);color:var(--ink-muted);text-align:left}
+  .tabela--cartoes td.td-filme{display:block;text-align:left}.tabela--cartoes td.td-filme::before{display:none}
+  .tabela--cartoes td.td-acoes::before{display:none}
+  .tabela--cartoes .acoes{justify-content:flex-start;width:100%}
+}
+.form-adm{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+.form-adm form{flex:999 1 460px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.bloco{border:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:18px;padding:24px;background:#fff;border:1px solid var(--line)}
+.bloco legend{float:left;width:100%;font:var(--text-subheading);margin-bottom:4px;padding:0}
+.bloco legend+*{clear:both}
+.grade-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:16px}
+.grade-generos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:8px 16px}
+.zona-envio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:140px;padding:20px;border:1px dashed var(--ink-muted);background:var(--surface);text-align:center;cursor:pointer}
+.zona-envio:hover,.zona-envio.arrastando{background:var(--ambar-suave)}
+.zona-envio:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.previa{flex:1 1 260px;display:flex;flex-direction:column;gap:14px;max-width:320px}
+.resumo-erros{padding:16px 20px;border:1px solid var(--negative);background:#fff}
+.resumo-erros ul{margin:8px 0 0;padding-left:20px}
+.resumo-erros a{color:var(--negative);font-weight:600}
+.lista-cartoes{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.lista-cartoes>li{display:flex;flex-direction:column;gap:16px;padding:20px;background:#fff;border:1px solid var(--line)}
+.medidor{display:inline-flex;align-items:center;gap:10px;font:500 14px/22px var(--font-mono)}
+.medidor__barra{position:relative;display:block;width:80px;height:6px;background:var(--line)}
+.medidor__barra span{position:absolute;left:0;top:0;bottom:0;background:var(--petroleo)}
+.caixa-ambar{display:flex;flex-direction:column;gap:6px;padding:16px 20px;background:var(--ambar-suave);font:var(--text-small)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a>
+<div id="app"></div>
+<div id="avisos" aria-live="polite" aria-atomic="false"></div>
+<noscript><p style="padding:24px">O CineGuia precisa de JavaScript ativado para funcionar.</p></noscript>
+
+<script>
+"use strict";
+/* =========================================================
+   CineGuia · protótipo navegável
+   Um sistema DJVI Sistemas Web
+   Os dados ficam no armazenamento do navegador (localStorage),
+   simulando o banco relacional descrito no plano do sistema.
+   ========================================================= */
+
+/* ---------- Utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const app = $('#app');
+function esc(v){return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function norm(s){return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();}
+function slug(s){return norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function fmtNota(n){return n == null || n === '' ? '' : Number(n).toFixed(1).replace('.', ',');}
+function fmtDur(min){if(!min) return 'Não informada'; const h = Math.floor(min/60), m = min % 60; return (h ? h + 'h ' : '') + String(m).padStart(h ? 2 : 1,'0') + 'min';}
+function fmtData(iso){const d = new Date(iso); if(isNaN(d)) return '—'; const p = n => String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function plural(n, um, varios){return n === 1 ? `1 ${um}` : `${n} ${varios}`;}
+function agoraIso(){return new Date().toISOString();}
+
+/* SHA-256 (senha nunca fica em texto puro · RN08). Em produção, use bcrypt no servidor. */
+function sha256(texto){
+  const ascii = unescape(encodeURIComponent(texto));
+  const rr = (v,a) => (v>>>a)|(v<<(32-a));
+  const maxWord = Math.pow(2,32); let resultado = '';
+  const words = []; const bits = ascii.length*8;
+  let hash = [], k = []; let primos = 0; const composto = {};
+  for(let c = 2; primos < 64; c++){
+    if(!composto[c]){
+      for(let i = 0; i < 313; i += c) composto[i] = c;
+      hash[primos] = (Math.pow(c,.5)*maxWord)|0;
+      k[primos++] = (Math.pow(c,1/3)*maxWord)|0;
+    }
+  }
+  let s = ascii + '\x80';
+  while(s.length % 64 - 56) s += '\x00';
+  for(let i = 0; i < s.length; i++){ words[i>>2] |= s.charCodeAt(i) << ((3 - i) % 4) * 8; }
+  words[words.length] = ((bits/maxWord)|0);
+  words[words.length] = bits;
+  for(let j = 0; j < words.length;){
+    const w = words.slice(j, j += 16); const antigo = hash; hash = hash.slice(0,8);
+    for(let i = 0; i < 64; i++){
+      const w15 = w[i-15], w2 = w[i-2]; const a = hash[0], e = hash[4];
+      const t1 = hash[7] + (rr(e,6)^rr(e,11)^rr(e,25)) + ((e&hash[5])^((~e)&hash[6])) + k[i]
+        + (w[i] = (i < 16) ? w[i] : (w[i-16] + (rr(w15,7)^rr(w15,18)^(w15>>>3)) + w[i-7] + (rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      const t2 = (rr(a,2)^rr(a,13)^rr(a,22)) + ((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash = [(t1+t2)|0].concat(hash); hash[4] = (hash[4]+t1)|0;
+    }
+    for(let i = 0; i < 8; i++) hash[i] = (hash[i]+antigo[i])|0;
+  }
+  for(let i = 0; i < 8; i++) for(let j = 3; j + 1; j--){ const b = (hash[i]>>(j*8))&255; resultado += (b < 16 ? '0' : '') + b.toString(16); }
+  return resultado;
+}
+
+/* ---------- Armazenamento (com reserva em memória) ---------- */
+const memoria = {};
+let avisouEspaco = false;
+const armazem = {
+  ler(k){try{return localStorage.getItem(k);}catch(e){return memoria[k] ?? null;}},
+  gravar(k,v){try{localStorage.setItem(k,v); return true;}catch(e){memoria[k] = v; return false;}},
+  apagar(k){try{localStorage.removeItem(k);}catch(e){} delete memoria[k];}
+};
+const CHAVE_DB = 'cineguia:banco:v1', CHAVE_SESSAO = 'cineguia:sessao:v1';
+
+/* ---------- Dados de exemplo (espelham o modelo de dados) ---------- */
+function dadosIniciais(){
+  const generos = ['Ação','Animação','Aventura','Comédia','Documentário','Drama','Faroeste','Ficção científica','Musical','Romance','Suspense','Terror']
+    .map((nome,i) => ({id:i+1, nome}));
+  const G = n => generos.find(g => g.nome === n).id;
+  const classificacoes = [
+    {id:1,nome:'Livre',descricao:'Para todos os públicos'},
+    {id:2,nome:'10 anos',descricao:'Não recomendado para menores de 10 anos'},
+    {id:3,nome:'12 anos',descricao:'Não recomendado para menores de 12 anos'},
+    {id:4,nome:'14 anos',descricao:'Não recomendado para menores de 14 anos'},
+    {id:5,nome:'16 anos',descricao:'Não recomendado para menores de 16 anos'},
+    {id:6,nome:'18 anos',descricao:'Não recomendado para menores de 18 anos'}
+  ];
+  const C = {L:1,'10':2,'12':3,'14':4,'16':5,'18':6};
+  const base = [
+    ['Interestelar',2014,169,8.7,'10',['Ficção científica','Aventura'],'Com a Terra perdendo a capacidade de produzir alimento, um ex-piloto deixa os dois filhos para comandar uma missão que atravessa um buraco de minhoca. O objetivo é encontrar um planeta onde a humanidade possa recomeçar, enquanto o tempo passa de forma diferente para quem ficou.'],
+    ['Metrópolis',1927,153,8.3,'12',['Ficção científica','Drama'],'Numa cidade futurista dividida entre a elite que vive no alto e os operários que movem as máquinas no subsolo, o filho do dono da cidade se aproxima de uma jovem que defende a união entre os dois mundos.'],
+    ['Central do Brasil',1998,113,8.0,'12',['Drama'],'Uma mulher que escreve cartas para quem não sabe escrever, na estação central do Rio, acaba acompanhando um menino que perdeu a mãe numa viagem pelo sertão em busca do pai dele.'],
+    ['Cidade de Deus',2002,130,8.6,'16',['Drama','Ação'],'Um jovem que sonha em ser fotógrafo acompanha, ao longo de duas décadas, o crescimento do crime organizado na comunidade onde cresceu, no Rio de Janeiro.'],
+    ['O Auto da Compadecida',2000,104,8.6,'12',['Comédia'],'No sertão nordestino, os amigos João Grilo e Chicó vivem de pequenos golpes, até que as trapaças os levam a um julgamento bem diferente do que esperavam.'],
+    ['Parasita',2019,132,8.5,'16',['Suspense','Drama'],'Uma família sem dinheiro consegue, um por um, empregos na casa de uma família rica. Tudo parece dar certo até que um segredo guardado no porão muda o rumo da história.'],
+    ['A Viagem de Chihiro',2001,125,8.6,'L',['Animação','Aventura'],'Durante uma mudança, uma menina entra por engano num mundo de espíritos e precisa trabalhar numa casa de banhos para salvar os pais e voltar para casa.'],
+    ['Bacurau',2019,131,7.3,'16',['Ação','Suspense'],'Pouco depois da morte da matriarca, os moradores de um povoado do sertão percebem que a cidade sumiu dos mapas e que estranhos estão rondando a região.'],
+    ['Que Horas Ela Volta?',2015,112,7.7,'12',['Drama','Comédia'],'Val trabalha há anos como empregada de uma família em São Paulo. A chegada da filha, que vem prestar vestibular, expõe as regras não ditas da casa.'],
+    ['Divertida Mente',2015,95,8.1,'L',['Animação','Comédia'],'Dentro da cabeça de Riley, as emoções Alegria, Tristeza, Raiva, Medo e Nojinho tentam ajudar a menina a lidar com a mudança para uma nova cidade.'],
+    ['Casablanca',1942,102,8.5,'L',['Romance','Drama'],'Durante a Segunda Guerra, o dono de um bar em Casablanca reencontra a mulher que amou, agora casada com um líder da resistência que precisa fugir.'],
+    ['Ainda Estou Aqui',2024,137,8.2,'14',['Drama'],'No Rio de Janeiro dos anos 1970, a vida de uma família muda quando o pai, ex-deputado, é levado por agentes do regime militar, e a mãe passa a lutar pela verdade.'],
+    ['O Iluminado',1980,146,8.4,'16',['Terror','Suspense'],'Um escritor aceita cuidar de um hotel isolado nas montanhas durante o inverno, com a esposa e o filho, e passa a ser tomado por forças que habitam o lugar.'],
+    ['Corra!',2017,104,7.8,'16',['Terror','Suspense'],'Um jovem fotógrafo visita a família da namorada num fim de semana no interior e percebe que a hospitalidade exagerada esconde algo perturbador.'],
+    ['Estamira',2004,115,7.9,'14',['Documentário'],'Retrato de uma mulher que viveu e trabalhou por mais de vinte anos num aterro sanitário no Rio de Janeiro e que tem uma visão muito própria sobre o mundo.'],
+    ['Toy Story',1995,81,8.3,'L',['Animação','Aventura','Comédia'],'Os brinquedos de um menino ganham vida quando ninguém está olhando, e a chegada de um boneco astronauta ameaça o posto do caubói favorito.']
+  ];
+  const datas = ['2026-10-07T15:30','2026-10-07T15:42','2026-10-07T16:05','2026-10-08T09:12','2026-10-08T09:30','2026-10-08T10:02','2026-10-09T08:45','2026-10-09T09:10','2026-10-09T11:27','2026-10-09T11:40','2026-10-12T14:20','2026-10-27T14:12','2026-10-13T10:15','2026-10-21T09:40','2026-10-14T18:05','2026-10-15T16:33'];
+  const filmes = [], filmeGenero = [];
+  base.forEach((b,i) => {
+    const id = i + 1, data = new Date(datas[i]).toISOString();
+    filmes.push({id, titulo:b[0], sinopse:b[6], imagem_url:'/uploads/' + slug(b[0]) + '.jpg', link_streaming:'https://plataforma.com/filme/' + slug(b[0]), plataforma:'', ano_lancamento:b[1], duracao_min:b[2], nota:b[3], classificacao_id:C[b[4]], criado_em:data, atualizado_em:data});
+    b[5].forEach(n => filmeGenero.push({filme_id:id, genero_id:G(n)}));
+  });
+  const sal = 'djvi-' + Math.random().toString(36).slice(2,10);
+  const administradores = [{id:1, nome:'Maria Silva', email:'maria@cineguia.com', senha_sal:sal, senha_hash:sha256(sal + 'cineguia123')}];
+  return {versao:1, generos, classificacoes, filmes, filmeGenero, administradores, seq:{filme:16, genero:12, classificacao:6}};
+}
+
+let db;
+function carregarDb(){
+  try{ const t = armazem.ler(CHAVE_DB); db = t ? JSON.parse(t) : null; }catch(e){ db = null; }
+  if(!db || !Array.isArray(db.filmes)){ db = dadosIniciais(); salvarDb(); }
+}
+function salvarDb(){
+  const ok = armazem.gravar(CHAVE_DB, JSON.stringify(db));
+  if(!ok && !avisouEspaco){ avisouEspaco = true; aviso('negativo','Aviso','O navegador não deixou salvar os dados. As mudanças valem só até fechar a página.'); }
+}
+function restaurarDados(){ db = dadosIniciais(); salvarDb(); }
+
+/* ---------- Consultas ---------- */
+const genero = id => db.generos.find(g => g.id === Number(id));
+const classif = id => db.classificacoes.find(c => c.id === Number(id));
+const filme = id => db.filmes.find(f => f.id === Number(id));
+function generosDe(filmeId){return db.filmeGenero.filter(r => r.filme_id === filmeId).map(r => genero(r.genero_id)).filter(Boolean).sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR'));}
+function filmesDoGenero(gid){const ids = db.filmeGenero.filter(r => r.genero_id === Number(gid)).map(r => r.filme_id); return db.filmes.filter(f => ids.includes(f.id));}
+function qtdGenero(gid){return db.filmeGenero.filter(r => r.genero_id === gid).length;}
+function qtdClassif(cid){return db.filmes.filter(f => f.classificacao_id === cid).length;}
+function ordenarFilmes(lista, ordem){
+  const l = lista.slice();
+  if(ordem === 'ano') l.sort((a,b) => b.ano_lancamento - a.ano_lancamento || a.titulo.localeCompare(b.titulo,'pt-BR'));
+  else if(ordem === 'nota') l.sort((a,b) => (b.nota ?? -1) - (a.nota ?? -1) || a.titulo.localeCompare(b.titulo,'pt-BR'));
+  else l.sort((a,b) => a.titulo.localeCompare(b.titulo,'pt-BR'));
+  return l;
+}
+const ORDENS = [['titulo','Título (A a Z)'],['ano','Ano de lançamento (mais recente)'],['nota','Nota (maior primeiro)']];
+
+/* ---------- Visual: classificação e capas ---------- */
+function corClassif(c){
+  if(!c) return {rot:'?', bg:'#52616b', fg:'#fff'};
+  const nome = norm(c.nome);
+  if(nome.startsWith('livre') || nome === 'l') return {rot:'L', bg:'#0f7a3d', fg:'#fff'};
+  const n = (c.nome.match(/\d+/) || [])[0];
+  const mapa = {'10':['#0e5fa3','#fff'],'12':['#f2c811','#11242f'],'14':['#e8731c','#11242f'],'16':['#c8201f','#fff'],'18':['#111111','#fff']};
+  if(n && mapa[n]) return {rot:n, bg:mapa[n][0], fg:mapa[n][1]};
+  return {rot:(n || c.nome.charAt(0).toUpperCase()), bg:'#52616b', fg:'#fff'};
+}
+function selo(c, tam = ''){
+  const k = corClassif(c);
+  return `<span class="selo ${tam ? 'selo--' + tam : ''}" style="background:${k.bg};color:${k.fg}" title="Classificação: ${esc(c ? c.nome : 'não informada')}"><span aria-hidden="true">${esc(k.rot)}</span><span class="sr-only">Classificação: ${esc(c ? c.nome : 'não informada')}</span></span>`;
+}
+const PAL = {INK:'#11242f',PE:'#1c3a49',P:'#2c5566',A:'#e3a21a',AS:'#fbf1dc',S:'#c9d6d3',N:'#f3f5f4'};
+const CAPAS = [
+  ['INK','A','N','N','20%','12%','60%','50%','72%','8%'],['S','INK','A','INK','-10%','18%','70%','0','70%','10%'],
+  ['AS','P','INK','INK','30%','-15%','80%','50%','12%','52%'],['A','INK','N','INK','40%','16%','70%','50% 50% 0 0','10%','10%'],
+  ['N','A','P','INK','-20%','30%','75%','50%','68%','12%'],['PE','S','A','N','25%','10%','55%','0','70%','46%'],
+  ['P','AS','A','N','15%','12%','70%','50%','62%','56%'],['A','PE','AS','INK','20%','40%','90%','50% 50% 0 0','12%','14%'],
+  ['S','AS','INK','INK','40%','8%','56%','50%','14%','40%'],['AS','A','P','INK','10%','16%','45%','50%','58%','34%'],
+  ['INK','P','A','N','-15%','-10%','90%','50%','74%','40%'],['N','S','INK','INK','35%','20%','60%','0','10%','12%'],
+  ['PE','A','N','N','20%','20%','60%','0 0 50% 50%','74%','8%'],['S','PE','A','INK','22%','12%','56%','50%','16%','12%'],
+  ['P','S','A','N','-25%','14%','80%','50%','70%','10%'],['A','N','INK','INK','30%','12%','50%','0','16%','46%']
+];
+function capa(f, opcoes = {}){
+  const q = CAPAS[((f.id || 1) - 1) % CAPAS.length];
+  const url = f.imagem_url || '';
+  const temImg = /^(data:image\/|https?:\/\/)/i.test(url);
+  return `<span class="poster ${opcoes.mini ? 'poster--mini' : ''}" style="background:${PAL[q[0]]}" aria-hidden="true">`
+    + `<span class="poster__c" style="left:${q[4]};top:${q[5]};width:${q[6]};border-radius:${q[7]};background:${PAL[q[1]]}"></span>`
+    + `<span class="poster__q" style="left:${q[8]};top:${q[9]};background:${PAL[q[2]]}"></span>`
+    + `<span class="poster__t" style="background:${PAL[q[0]]};color:${PAL[q[3]]}">${esc(f.titulo || 'Título do filme')}</span>`
+    + (temImg ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : '')
+    + `</span>`;
+}
+function notaHtml(n){
+  if(n == null || n === '') return `<span class="nota"><span class="mudo">Sem nota</span></span>`;
+  return `<span class="nota"><span class="nota__barra" aria-hidden="true"><span style="width:${Number(n)*10}%"></span></span>Nota ${fmtNota(n)}</span>`;
+}
+function cardFilme(f){
+  const gs = generosDe(f.id).map(g => g.nome).join(', ');
+  return `<li><a class="card-filme" href="#/filmes/${f.id}">${capa(f)}
+    <span class="card-filme__corpo">
+      <span class="card-filme__topo"><span class="card-filme__titulo">${esc(f.titulo)}</span>${selo(classif(f.classificacao_id))}</span>
+      <span class="card-filme__meta">${esc(f.ano_lancamento)} · ${esc(gs)}</span>
+      ${notaHtml(f.nota)}
+    </span></a></li>`;
+}
+function opcoes(lista, atual){return lista.map(([v,r]) => `<option value="${esc(v)}" ${String(v) === String(atual) ? 'selected' : ''}>${esc(r)}</option>`).join('');}
+function opGeneros(atual, rotTodos = 'Todos os gêneros'){return opcoes([['',rotTodos]].concat(db.generos.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(g => [g.id, g.nome])), atual);}
+function opClassif(atual, rotTodos = 'Todas as classificações'){return opcoes([['',rotTodos]].concat(db.classificacoes.map(c => [c.id, c.nome])), atual);}
+
+/* ---------- Avisos e diálogos ---------- */
+function aviso(tipo, status, texto){
+  const el = document.createElement('div');
+  el.className = 'aviso aviso--' + tipo;
+  el.setAttribute('role', tipo === 'negativo' ? 'alert' : 'status');
+  el.innerHTML = `<span class="aviso__status">${esc(status)}</span><span>${esc(texto)}</span><button type="button">Fechar</button>`;
+  el.querySelector('button').onclick = () => el.remove();
+  $('#avisos').appendChild(el);
+  setTimeout(() => el.remove(), 6000);
+}
+function dialogo({titulo, texto, botoes}){
+  return new Promise(resolve => {
+    const anterior = document.activeElement;
+    const fundo = document.createElement('div');
+    fundo.className = 'fundo-dialogo';
+    fundo.innerHTML = `<div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-titulo" aria-describedby="dlg-texto">
+      <h2 id="dlg-titulo">${esc(titulo)}</h2><p id="dlg-texto">${texto}</p>
+      <div class="dialogo__acoes">${botoes.map((b,i) => b.href
+        ? `<a class="btn ${b.classe || ''}" href="${b.href}" data-i="${i}">${esc(b.rotulo)}</a>`
+        : `<button type="button" class="btn ${b.classe || ''}" data-i="${i}">${esc(b.rotulo)}</button>`).join('')}</div></div>`;
+    const fechar = v => { document.removeEventListener('keydown', tecla); fundo.remove(); if(anterior && anterior.focus && document.contains(anterior)) anterior.focus(); resolve(v); };
+    const tecla = e => {
+      if(e.key === 'Escape'){ e.preventDefault(); fechar(null); }
+      if(e.key === 'Tab'){ const f = $$('button,a', fundo); const i = f.indexOf(document.activeElement);
+        if(e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } }
+    };
+    fundo.addEventListener('click', e => { if(e.target === fundo) return fechar(null); const b = e.target.closest('[data-i]'); if(b) fechar(botoes[b.dataset.i].valor); });
+    document.addEventListener('keydown', tecla);
+    document.body.appendChild(fundo);
+    $('[data-i]', fundo).focus();
+  });
+}
+const confirmarExclusao = (oQue, nome, extra = '') => dialogo({
+  titulo:`Excluir ${oQue}?`,
+  texto:`<strong>${esc(nome)}</strong> será removido${oQue === 'classificação' ? 'a' : ''} ${extra}Esta ação não pode ser desfeita.`,
+  botoes:[{rotulo:'Sim, excluir', classe:'btn--perigo', valor:true},{rotulo:'Cancelar', classe:'btn--contorno', valor:false}]
+});
+
+/* ---------- Sessão do administrador (RN01, RN09) ---------- */
+const TEMPO_SESSAO = 30 * 60 * 1000;
+function lerSessao(){try{return JSON.parse(armazem.ler(CHAVE_SESSAO));}catch(e){return null;}}
+function iniciarSessao(adminId){armazem.gravar(CHAVE_SESSAO, JSON.stringify({adminId, inicio:Date.now(), ultimoUso:Date.now()}));}
+function encerrarSessao(){armazem.apagar(CHAVE_SESSAO);}
+function sessaoExpirada(){const s = lerSessao(); return !!s && Date.now() - s.ultimoUso > TEMPO_SESSAO;}
+function adminLogado(){
+  const s = lerSessao(); if(!s) return null;
+  if(Date.now() - s.ultimoUso > TEMPO_SESSAO) return null;
+  return db.administradores.find(a => a.id === s.adminId) || null;
+}
+let ultimoToque = 0;
+function tocarSessao(){
+  const s = lerSessao(); if(!s || sessaoExpirada()) return;
+  if(Date.now() - ultimoToque < 5000) return;
+  ultimoToque = Date.now(); s.ultimoUso = Date.now(); armazem.gravar(CHAVE_SESSAO, JSON.stringify(s));
+}
+['click','keydown'].forEach(ev => document.addEventListener(ev, () => { if(rotaAtual().path.startsWith('/admin')) tocarSessao(); }, {passive:true}));
+setInterval(() => {
+  const p = rotaAtual().path;
+  if(p.startsWith('/admin') && p !== '/admin/login' && sessaoExpirada()){
+    encerrarSessao(); location.hash = '#/admin/login?expirou=1&volta=' + encodeURIComponent(p);
+  }
+}, 15000);
+
+/* ---------- Roteador ---------- */
+function rotaAtual(){
+  const h = location.hash.replace(/^#/, '') || '/';
+  const [path, qs] = h.split('?');
+  return {path: path || '/', query: new URLSearchParams(qs || '')};
+}
+function trocarQuery(path, params){
+  const qs = new URLSearchParams(Object.entries(params).filter(([,v]) => v !== '' && v != null && !(v === 1 && false))).toString();
+  history.replaceState(null, '', '#' + path + (qs ? '?' + qs : ''));
+}
+function ir(hash){ location.hash = hash; }
+const ROTAS = [
+  [/^\/$/, telaInicio],
+  [/^\/filmes$/, telaCatalogo],
+  [/^\/filmes\/(\d+)$/, telaFilme],
+  [/^\/generos$/, telaGenero],
+  [/^\/generos\/(\d+)$/, telaGenero],
+  [/^\/sobre$/, telaSobre],
+  [/^\/admin\/login$/, telaLogin],
+  [/^\/admin$/, protegida(telaPainel)],
+  [/^\/admin\/filmes$/, protegida(telaAdminFilmes)],
+  [/^\/admin\/filmes\/novo$/, protegida(telaFormFilme)],
+  [/^\/admin\/filmes\/(\d+)\/editar$/, protegida(telaFormFilme)],
+  [/^\/admin\/generos$/, protegida(telaGeneros)],
+  [/^\/admin\/classificacoes$/, protegida(telaClassificacoes)]
+];
+function protegida(fn){
+  return (args, query) => {
+    const a = adminLogado();
+    const p = rotaAtual().path;
+    if(!a){
+      const expirou = sessaoExpirada(); encerrarSessao();
+      location.replace('#/admin/login?' + (expirou ? 'expirou=1&' : '') + 'volta=' + encodeURIComponent(p));
+      return;
+    }
+    tocarSessao();
+    fn(args, query, a);
+  };
+}
+function render(){
+  const {path, query} = rotaAtual();
+  for(const [re, fn] of ROTAS){
+    const m = path.match(re);
+    if(m){ fn(m.slice(1), query); window.scrollTo(0,0); return; }
+  }
+  tela404();
+}
+function titulo(t){document.title = t ? `${t} | CineGuia` : 'CineGuia | Ache o filme certo em poucos cliques';}
+
+/* ---------- Partes do layout público ---------- */
+function marca(href, rotulo = 'CineGuia, página inicial'){return `<a class="marca" href="${href}" aria-label="${rotulo}"><span class="marca__simbolo" aria-hidden="true"></span><span class="marca__nome">CineGuia</span></a>`;}
+function topoPublico(ativo){
+  const itens = [['#/','Início','inicio'],['#/filmes','Catálogo','catalogo'],['#/generos','Gêneros','generos'],['#/sobre','Sobre','sobre']];
+  const logado = adminLogado();
+  return `<header class="topo escuro"><div class="container topo__linha">
+    ${marca('#/')}
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-principal" data-acao="menu"><span class="menu-btn__barras" aria-hidden="true"><span></span><span></span><span></span></span>Menu</button>
+    <nav id="menu-principal" class="nav" aria-label="Menu principal">
+      ${itens.map(([h,r,k]) => `<a href="${h}" ${k === ativo ? 'aria-current="page"' : ''}>${r}</a>`).join('')}
+      <a class="btn btn--contorno btn--sm" href="#/admin">${logado ? 'Painel do administrador' : 'Área do administrador'}</a>
+    </nav></div></header>`;
+}
+const LOGO_DJVI = `<svg viewBox="0 0 144 112" width="72" role="img" aria-label="DJVI Sistemas Web"><defs><clipPath id="vc"><rect x="70" y="40" width="70" height="40"/></clipPath></defs><g fill="none" stroke="#F3F5F4" stroke-width="8"><circle cx="24" cy="60" r="20"/><path d="M44 10V80"/><path d="M66 40V84a12 12 0 0 1-12 12H48"/><g clip-path="url(#vc)"><path d="M84.5 30L102 80L119.5 30" stroke-miterlimit="10"/></g><path d="M132 40V80"/></g><g fill="#E3A21A"><rect x="61" y="19" width="10" height="10"/><rect x="127" y="19" width="10" height="10"/></g></svg>`;
+function rodape(){
+  const populares = db.generos.map(g => ({g, n:qtdGenero(g.id)})).filter(x => x.n).sort((a,b) => b.n - a.n).slice(0,5);
+  return `<footer class="rodape escuro"><div class="container">
+    <div class="rodape__grade">
+      <div class="pilha" style="gap:14px">${marca('#/')}<span class="mudo">Ache o filme certo em poucos cliques.</span></div>
+      <nav class="pilha" style="gap:6px" aria-label="Rodapé"><span class="t-label mudo" style="margin-bottom:6px">Navegação</span>
+        <a href="#/">Início</a><a href="#/filmes">Catálogo</a><a href="#/generos">Gêneros</a><a href="#/sobre">Sobre o projeto</a><a href="#/admin">Área do administrador</a></nav>
+      <nav class="pilha" style="gap:6px" aria-label="Gêneros populares"><span class="t-label mudo" style="margin-bottom:6px">Gêneros populares</span>
+        ${populares.map(x => `<a href="#/generos/${x.g.id}">${esc(x.g.nome)}</a>`).join('')}</nav>
+      <div class="pilha" style="gap:12px"><span class="t-label mudo">Um sistema</span>${LOGO_DJVI}<span class="t-small mudo">Sistemas web simples, seguros e feitos para o seu negócio.</span></div>
+    </div>
+    <div class="rodape__base"><span>© 2026 CineGuia · DJVI Sistemas Web</span><span><span class="ponto-verde" aria-hidden="true"></span>Conexão segura (HTTPS)</span></div>
+  </div></footer>`;
+}
+function paginaPublica(ativo, conteudo){
+  app.innerHTML = topoPublico(ativo) + `<main id="conteudo" tabindex="-1">${conteudo}</main>` + rodape();
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-acao="menu"]');
+  if(b){ const nav = $('#menu-principal'); const aberto = nav.classList.toggle('aberto'); b.setAttribute('aria-expanded', aberto); }
+});
+
+/* =========================================================
+   TELAS PÚBLICAS
+   ========================================================= */
+
+/* ---------- Início (RNF02: busca e filtros visíveis) ---------- */
+function telaInicio(){
+  titulo('');
+  const heroIds = [1,7,3].map(filme).filter(Boolean);
+  const pos = [['0%','14%'],['29%','4%'],['56%','26%']];
+  const estilos = [['#11242f','#f3f5f4','#e3a21a','0'],['#ffffff','#11242f','#2c5566','50%'],['#fbf1dc','#11242f','#e3a21a','50%'],['#2c5566','#f3f5f4','#fbf1dc','0'],['#ffffff','#11242f','#c9d6d3','0'],['#c9d6d3','#11242f','#2c5566','50%'],['#1c3a49','#f3f5f4','#e3a21a','50%'],['#e3a21a','#11242f','#f3f5f4','0']];
+  const atalhos = db.generos.map(g => ({g, n:qtdGenero(g.id)})).filter(x => x.n).sort((a,b) => b.n - a.n || a.g.nome.localeCompare(b.g.nome,'pt-BR')).slice(0,8);
+  const destaques = ordenarFilmes(db.filmes, 'nota').slice(0,5);
+  paginaPublica('inicio', `
+  <section class="hero escuro" aria-labelledby="titulo-inicio">
+    <div class="hero__forma1" aria-hidden="true"></div><div class="hero__forma2" aria-hidden="true"></div>
+    <div class="container hero__grade">
+      <div class="pilha" style="gap:28px">
+        <span class="t-label rotulo">Catálogo de filmes · sem cadastro</span>
+        <h1 id="titulo-inicio">Ache o filme certo em poucos cliques.</h1>
+        <p class="t-body-lg mudo" style="max-width:48ch">Busque pelo título, filtre por gênero e classificação, leia a sinopse e vá direto para a plataforma onde o filme está disponível.</p>
+        <form class="busca-hero" role="search" aria-label="Buscar filmes" id="form-hero">
+          <div class="campo"><label class="campo__rotulo" for="h-q">Buscar por título</label><input class="controle" id="h-q" name="q" type="search" placeholder="Ex.: Interestelar" autocomplete="off"></div>
+          <div class="busca-hero__linha">
+            <div class="campo"><label class="campo__rotulo" for="h-g">Gênero</label><div class="selecao"><select class="controle" id="h-g" name="g">${opGeneros('')}</select></div></div>
+            <div class="campo"><label class="campo__rotulo" for="h-c">Classificação</label><div class="selecao"><select class="controle" id="h-c" name="c">${opClassif('')}</select></div></div>
+            <button class="btn" type="submit">Buscar filmes</button>
+          </div>
+        </form>
+      </div>
+      <div class="composicao">
+        <div aria-hidden="true" style="position:absolute;right:4%;top:2%;width:15%;aspect-ratio:1;background:#e3a21a"></div>
+        <div aria-hidden="true" style="position:absolute;left:6%;bottom:4%;width:22%;aspect-ratio:1;border-radius:50%;border:10px solid #c9d6d3"></div>
+        ${heroIds.map((f,i) => `<a class="composicao__capa" href="#/filmes/${f.id}" style="left:${pos[i][0]};top:${pos[i][1]}" aria-label="Ver ${esc(f.titulo)}">${capa(f)}</a>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="container secao" aria-labelledby="titulo-passos">
+    <div class="secao__cab"><div><span class="t-label rotulo">Como funciona</span><h2 id="titulo-passos">Três passos até o play</h2></div></div>
+    <ol class="passos">
+      <li><span class="num" style="border-radius:50%;border:3px solid #11242f">1</span><span class="t-subheading">Busque ou filtre</span><span class="mudo">Digite parte do título ou escolha um gênero e uma classificação. Dá para usar os três ao mesmo tempo.</span></li>
+      <li><span class="num" style="background:#11242f;color:#f3f5f4">2</span><span class="t-subheading">Leia a sinopse</span><span class="mudo">Na página do filme você vê a capa, a sinopse, o ano, a duração, a classificação e a nota.</span></li>
+      <li><span class="num" style="border-radius:50%;background:var(--accent)">3</span><span class="t-subheading">Clique em Assistir agora</span><span class="mudo">O botão abre o filme na plataforma de streaming em que ele está disponível.</span></li>
+    </ol>
+  </section>
+
+  <section class="container secao" aria-labelledby="titulo-generos">
+    <div class="secao__cab"><div><span class="t-label rotulo">Atalhos</span><h2 id="titulo-generos">Comece por um gênero</h2></div><a href="#/generos" class="t-body" style="font-weight:600;padding:10px 0">Ver todos os gêneros</a></div>
+    <ul class="atalhos">${atalhos.map((x,i) => { const e = estilos[i % estilos.length]; return `<li><a class="atalho" href="#/generos/${x.g.id}" style="background:${e[0]};color:${e[1]}"><span class="atalho__forma" aria-hidden="true" style="background:${e[2]};border-radius:${e[3]}"></span><span class="t-label" style="position:relative">${plural(x.n,'filme','filmes')}</span><span class="t-subheading" style="position:relative">${esc(x.g.nome)}</span></a></li>`; }).join('')}</ul>
+  </section>
+
+  <section class="container secao" aria-labelledby="titulo-destaques">
+    <div class="secao__cab"><div><span class="t-label rotulo">Destaques</span><h2 id="titulo-destaques">Os mais bem avaliados</h2></div><a class="btn btn--contorno" href="#/filmes?o=nota">Ver catálogo completo</a></div>
+    <ul class="grade-filmes">${destaques.map(cardFilme).join('')}</ul>
+  </section>
+
+  <section class="container secao" style="padding-bottom:clamp(64px,7vw,96px)" aria-label="Para o visitante">
+    <div class="faixa-ambar">
+      <div aria-hidden="true" style="position:absolute;right:10%;top:-70px;width:180px;height:180px;border-radius:50%;border:18px solid #11242f;opacity:.12"></div>
+      <div class="pilha" style="gap:10px;position:relative"><span class="t-label" style="color:#3d3010">Para o visitante</span><p class="t-heading" style="font-size:clamp(24px,2.6vw,32px);line-height:1.15">Você navega, busca e assiste sem criar conta.</p></div>
+      <div class="pilha" style="gap:16px;align-items:flex-start;position:relative"><p style="color:#3d3010">Só os administradores do cineclube entram com e-mail e senha, para manter o catálogo atualizado.</p><a class="btn" href="#/filmes">Explorar o catálogo</a></div>
+    </div>
+  </section>`);
+  $('#form-hero').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = new URLSearchParams();
+    const q = $('#h-q').value.trim(), g = $('#h-g').value, c = $('#h-c').value;
+    if(q) p.set('q', q); if(g) p.set('g', g); if(c) p.set('c', c);
+    ir('#/filmes' + (p.toString() ? '?' + p : ''));
+  });
+}
+
+/* ---------- Catálogo (RF01 a RF06, RF09) ---------- */
+const POR_PAGINA = 8;
+function telaCatalogo(_, query){
+  titulo('Catálogo');
+  const st = {q:query.get('q') || '', g:query.get('g') || '', c:query.get('c') || '', o:query.get('o') || 'titulo', p:Math.max(1, parseInt(query.get('p'),10) || 1)};
+  const legenda = db.classificacoes.map(c => `<li>${selo(c,'p')}<span>${esc(c.nome)}</span></li>`).join('');
+  paginaPublica('catalogo', `
+  <section class="cab-pagina"><div class="cab-pagina__forma" aria-hidden="true"></div>
+    <div class="container" style="position:relative">
+      <nav class="migalhas" aria-label="Você está em"><a href="#/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Catálogo</span></nav>
+      <h1>Catálogo de filmes</h1>
+      <p class="mudo" style="max-width:60ch">Use a busca e os filtros juntos para chegar mais rápido ao filme. Os resultados mudam na hora.</p>
+    </div></section>
+  <div class="container layout-catalogo">
+    <aside class="filtros" aria-labelledby="titulo-filtros">
+      <div class="filtros__cab"><h2 id="titulo-filtros" class="t-subheading">Filtrar</h2><button type="button" class="link-botao" id="limpar-filtros" hidden>Limpar filtros</button></div>
+      <div class="campo"><label class="campo__rotulo" for="f-q">Buscar por título</label><input class="controle" id="f-q" type="search" placeholder="Ex.: cidade" value="${esc(st.q)}" autocomplete="off" aria-describedby="f-q-dica"><span class="campo__dica" id="f-q-dica">Mostra filmes cujo título contém o texto.</span></div>
+      <button type="button" class="btn btn--contorno btn--sm filtros__alternar" id="alternar-filtros" aria-expanded="false" aria-controls="filtros-extra">Filtrar por gênero e classificação</button>
+      <div class="filtros__extra pilha" id="filtros-extra" style="gap:20px">
+        <div class="campo"><label class="campo__rotulo" for="f-g">Gênero</label><div class="selecao"><select class="controle" id="f-g">${opGeneros(st.g)}</select></div></div>
+        <div class="campo"><label class="campo__rotulo" for="f-c">Classificação</label><div class="selecao"><select class="controle" id="f-c">${opClassif(st.c)}</select></div></div>
+        <div class="pilha" style="gap:10px"><span class="t-label mudo">Classificação indicativa</span><ul class="legenda">${legenda}</ul></div>
+      </div>
+    </aside>
+    <div class="resultados">
+      <div class="resultados__barra">
+        <p role="status" id="resumo" style="font:var(--text-body-strong)"></p>
+        <div class="campo" style="width:280px;max-width:100%"><label class="campo__rotulo" for="f-o">Ordenar por</label><div class="selecao"><select class="controle" id="f-o">${opcoes(ORDENS, st.o)}</select></div></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="lista"></div>
+    </div>
+  </div>`);
+
+  const atualizar = (rolar) => {
+    let lista = db.filmes.filter(f => {
+      if(st.q && !norm(f.titulo).includes(norm(st.q))) return false;
+      if(st.g && !db.filmeGenero.some(r => r.filme_id === f.id && r.genero_id === Number(st.g))) return false;
+      if(st.c && f.classificacao_id !== Number(st.c)) return false;
+      return true;
+    });
+    lista = ordenarFilmes(lista, st.o);
+    const total = lista.length, nPag = Math.max(1, Math.ceil(total / POR_PAGINA));
+    st.p = Math.min(st.p, nPag);
+    const ini = (st.p - 1) * POR_PAGINA, pagina = lista.slice(ini, ini + POR_PAGINA);
+    $('#resumo').textContent = total === 0 ? 'Nenhum filme encontrado' : plural(total, 'filme encontrado', 'filmes encontrados');
+    const chips = [];
+    if(st.q) chips.push(['q', `Título contém “${st.q}”`]);
+    if(st.g && genero(st.g)) chips.push(['g', 'Gênero: ' + genero(st.g).nome]);
+    if(st.c && classif(st.c)) chips.push(['c', 'Classificação: ' + classif(st.c).nome]);
+    $('#chips').innerHTML = chips.length ? `<span class="t-small mudo">Filtros ativos:</span>` + chips.map(([k,t]) => `<button type="button" class="chip" data-remover="${k}" aria-label="Remover filtro ${esc(t)}">${esc(t)}<span aria-hidden="true" style="font:500 16px/1 var(--font-mono)">×</span></button>`).join('') : '';
+    $('#limpar-filtros').hidden = !chips.length;
+    if(!total){
+      $('#lista').innerHTML = `<div class="vazio"><span class="vazio__forma" aria-hidden="true"></span><h2 class="t-heading">Nenhum filme encontrado.</h2><p class="mudo" style="max-width:52ch">Nenhum título combina com a busca e os filtros escolhidos. Tente um termo mais curto ou remova um dos filtros.</p><button type="button" class="btn" data-limpar>Limpar filtros</button></div>`;
+    } else {
+      const botoes = [];
+      for(let n = 1; n <= nPag; n++) botoes.push(n === st.p ? `<button type="button" class="pag" aria-current="page" aria-label="Página ${n}, atual">${n}</button>` : `<button type="button" class="pag" data-pag="${n}" aria-label="Ir para a página ${n}">${n}</button>`);
+      $('#lista').innerHTML = `<ul class="grade-filmes">${pagina.map(cardFilme).join('')}</ul>
+        <nav class="paginacao" aria-label="Páginas do catálogo" style="margin-top:20px">
+          <span class="t-small mudo">Mostrando ${ini+1} a ${ini+pagina.length} de ${total} · página ${st.p} de ${nPag}</span>
+          <div class="paginacao__botoes">
+            <button type="button" class="btn btn--contorno btn--sm" data-pag="${st.p-1}" ${st.p <= 1 ? 'disabled' : ''}>Anterior</button>
+            ${botoes.join('')}
+            <button type="button" class="btn btn--contorno btn--sm" data-pag="${st.p+1}" ${st.p >= nPag ? 'disabled' : ''}>Próxima</button>
+          </div></nav>`;
+    }
+    trocarQuery('/filmes', {q:st.q, g:st.g, c:st.c, o:st.o === 'titulo' ? '' : st.o, p:st.p > 1 ? st.p : ''});
+    if(rolar) $('.resultados').scrollIntoView({behavior:'smooth', block:'start'});
+  };
+  const limpar = () => { st.q = st.g = st.c = ''; st.p = 1; $('#f-q').value = ''; $('#f-g').value = ''; $('#f-c').value = ''; atualizar(); $('#f-q').focus(); };
+  $('#f-q').addEventListener('input', e => { st.q = e.target.value; st.p = 1; atualizar(); });
+  $('#f-g').addEventListener('change', e => { st.g = e.target.value; st.p = 1; atualizar(); });
+  $('#f-c').addEventListener('change', e => { st.c = e.target.value; st.p = 1; atualizar(); });
+  $('#f-o').addEventListener('change', e => { st.o = e.target.value; atualizar(); });
+  $('#limpar-filtros').addEventListener('click', limpar);
+  if(st.g || st.c) $('.filtros').classList.add('aberto');
+  $('#alternar-filtros').setAttribute('aria-expanded', $('.filtros').classList.contains('aberto'));
+  $('#alternar-filtros').addEventListener('click', e => { const a = $('.filtros').classList.toggle('aberto'); e.currentTarget.setAttribute('aria-expanded', a); });
+  $('.resultados').addEventListener('click', e => {
+    const r = e.target.closest('[data-remover]');
+    if(r){ const k = r.dataset.remover; st[k] = ''; ({q:'#f-q', g:'#f-g', c:'#f-c'})[k] && ($(({q:'#f-q', g:'#f-g', c:'#f-c'})[k]).value = ''); st.p = 1; atualizar(); return; }
+    if(e.target.closest('[data-limpar]')) return limpar();
+    const p = e.target.closest('[data-pag]');
+    if(p && !p.disabled){ st.p = Number(p.dataset.pag); atualizar(true); }
+  });
+  atualizar();
+}
+
+/* ---------- Detalhe do filme (RF07, RF08) ---------- */
+function telaFilme([id]){
+  const f = filme(id);
+  if(!f) return tela404('Este filme não está no catálogo. Ele pode ter sido excluído.');
+  titulo(f.titulo);
+  const gs = generosDe(f.id), c = classif(f.classificacao_id);
+  let dominio = ''; try{ dominio = new URL(f.link_streaming).hostname.replace(/^www\./,''); }catch(e){}
+  const relacionados = ordenarFilmes(db.filmes.filter(x => x.id !== f.id && generosDe(x.id).some(g => gs.some(h => h.id === g.id))), 'nota').slice(0,4);
+  paginaPublica('catalogo', `
+  <article aria-labelledby="titulo-filme">
+    <section class="detalhe escuro"><div class="detalhe__forma" aria-hidden="true"></div>
+      <div class="container" style="position:relative">
+        <nav class="migalhas" aria-label="Você está em"><a href="#/">Início</a><span aria-hidden="true">/</span><a href="#/filmes">Catálogo</a><span aria-hidden="true">/</span><span aria-current="page">${esc(f.titulo)}</span></nav>
+        <div class="detalhe__grade">
+          <div class="detalhe__capa"><span class="sr-only">Capa do filme ${esc(f.titulo)}</span>${capa(f)}</div>
+          <div class="detalhe__dados">
+            <div class="pilha" style="gap:14px"><span class="t-label rotulo">${esc(gs.map(g => g.nome).join(' · ') || 'Sem gênero')}</span><h1 id="titulo-filme">${esc(f.titulo)}</h1></div>
+            <dl class="fatos">
+              <div><dt class="t-label mudo">Ano</dt><dd>${esc(f.ano_lancamento)}</dd></div>
+              <div><dt class="t-label mudo">Duração</dt><dd>${f.duracao_min ? fmtDur(f.duracao_min) : '—'}</dd></div>
+              <div><dt class="t-label mudo">Classificação</dt><dd style="font:var(--text-body-strong)">${selo(c)}<span aria-hidden="true">${esc(c ? c.nome : '—')}</span></dd></div>
+              <div><dt class="t-label mudo">Nota</dt><dd>${f.nota != null && f.nota !== '' ? `${fmtNota(f.nota)}<span class="t-small mudo">de 10</span><span class="nota__barra" aria-hidden="true" style="background:#2d4653"><span style="width:${f.nota*10}%"></span></span>` : '<span class="t-small mudo">Sem nota</span>'}</dd></div>
+            </dl>
+            <div class="pilha" style="gap:10px;max-width:62ch"><h2 class="t-subheading">Sinopse</h2><p class="t-body-lg mudo">${esc(f.sinopse)}</p></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px" aria-label="Gêneros">${gs.map(g => `<a class="etiqueta" href="#/generos/${g.id}">${esc(g.nome)}</a>`).join('')}</div>
+            <div class="assistir">
+              <div style="display:flex;flex-wrap:wrap;gap:16px">
+                <a class="btn btn--secundario btn--lg" href="${esc(f.link_streaming)}" target="_blank" rel="noopener noreferrer">Assistir agora<span class="sr-only"> (abre em uma nova aba)</span></a>
+                <a class="btn btn--contorno btn--lg" href="#/filmes">Voltar ao catálogo</a>
+              </div>
+              <span class="t-small mudo">Abre o filme em <span class="t-code" style="color:var(--ink)">${esc(f.plataforma || dominio || 'outra plataforma')}</span> em uma nova aba. Pode ser preciso ter assinatura da plataforma.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="container secao" aria-labelledby="titulo-ficha" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:32px 64px">
+      <div class="pilha" style="gap:12px"><span class="t-label rotulo">Ficha técnica</span><h2 id="titulo-ficha" class="t-heading">Tudo sobre o filme</h2><p class="mudo">Dados cadastrados pela equipe do CineGuia.</p></div>
+      <dl class="ficha">
+        <div><dt>Título</dt><dd>${esc(f.titulo)}</dd></div>
+        <div><dt>Ano de lançamento</dt><dd>${esc(f.ano_lancamento)}</dd></div>
+        <div><dt>Duração</dt><dd>${f.duracao_min ? esc(f.duracao_min) + ' minutos' : 'Não informada'}</dd></div>
+        <div><dt>Gêneros</dt><dd>${gs.map(g => `<a href="#/generos/${g.id}">${esc(g.nome)}</a>`).join(', ')}</dd></div>
+        <div><dt>Classificação</dt><dd>${esc(c ? c.nome : '—')}${c && c.descricao ? ' · ' + esc(c.descricao) : ''}</dd></div>
+        <div><dt>Nota</dt><dd>${f.nota != null && f.nota !== '' ? fmtNota(f.nota) + ' de 10' : 'Sem nota'}</dd></div>
+        <div><dt>Onde assistir</dt><dd><a class="t-code" href="${esc(f.link_streaming)}" target="_blank" rel="noopener noreferrer">${esc(f.link_streaming.replace(/^https?:\/\//,''))}</a>${f.plataforma ? ' · ' + esc(f.plataforma) : ''}</dd></div>
+      </dl>
+    </section>
+    ${relacionados.length ? `<section class="container secao" style="padding-bottom:clamp(64px,7vw,96px)" aria-labelledby="titulo-rel">
+      <div class="secao__cab"><div><span class="t-label rotulo">Você também pode gostar</span><h2 id="titulo-rel" style="font:var(--text-heading)">Filmes parecidos</h2></div></div>
+      <ul class="grade-filmes">${relacionados.map(cardFilme).join('')}</ul></section>` : '<div style="height:64px"></div>'}
+  </article>`);
+}
+
+/* ---------- Filmes por gênero (RF03) ---------- */
+function telaGenero([id], query){
+  let g = id ? genero(id) : null;
+  if(!id){ const preferido = db.generos.find(x => x.nome === 'Drama' && qtdGenero(x.id)) || db.generos.find(x => qtdGenero(x.id)) || db.generos[0]; if(preferido){ location.replace('#/generos/' + preferido.id); return; } }
+  if(!g) return tela404('Este gênero não existe mais.');
+  titulo(g.nome);
+  const ordem = query.get('o') || 'nota';
+  const lista = ordenarFilmes(filmesDoGenero(g.id), ordem);
+  const todos = db.generos.slice().sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR'));
+  paginaPublica('generos', `
+  <section class="faixa-genero" aria-labelledby="titulo-genero">
+    <div aria-hidden="true" style="position:absolute;right:8%;top:-90px;width:300px;height:300px;border-radius:50%;border:36px solid #11242f;opacity:.14"></div>
+    <div aria-hidden="true" style="position:absolute;right:calc(8% + 280px);bottom:32px;width:44px;height:44px;background:#11242f"></div>
+    <div class="container" style="position:relative">
+      <nav class="migalhas" aria-label="Você está em"><a href="#/">Início</a><span aria-hidden="true">/</span><span>Gêneros</span><span aria-hidden="true">/</span><span aria-current="page">${esc(g.nome)}</span></nav>
+      <p class="t-label" style="color:#3d3010;margin-top:14px">Gênero · ${plural(lista.length,'filme','filmes')}</p>
+      <h1 id="titulo-genero">${esc(g.nome)}</h1>
+    </div>
+  </section>
+  <nav class="barra-generos" aria-label="Escolher outro gênero"><div class="container chips">
+    ${todos.map(x => `<a class="chip" href="#/generos/${x.id}" ${x.id === g.id ? 'aria-current="page"' : ''}>${esc(x.nome)}<span class="chip__qtd">${qtdGenero(x.id)}</span></a>`).join('')}
+  </div></nav>
+  <section class="container" style="padding-top:clamp(28px,4vw,48px);padding-bottom:clamp(64px,7vw,96px)" aria-label="Filmes do gênero">
+    <div class="resultados__barra" style="margin-bottom:24px">
+      <p role="status" style="font:var(--text-body-strong)">${lista.length ? plural(lista.length, 'filme', 'filmes') + ' de ' + esc(g.nome) : 'Nenhum filme neste gênero'}</p>
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px">
+        <div class="campo" style="width:260px;max-width:100%"><label class="campo__rotulo" for="g-o">Ordenar por</label><div class="selecao"><select class="controle" id="g-o">${opcoes([['nota','Nota (maior primeiro)'],['titulo','Título (A a Z)'],['ano','Ano de lançamento (mais recente)']], ordem)}</select></div></div>
+        <a class="btn btn--contorno" href="#/filmes?g=${g.id}">Combinar com outros filtros</a>
+      </div>
+    </div>
+    ${lista.length ? `<ul class="grade-filmes">${lista.map(cardFilme).join('')}</ul>` : `<div class="vazio"><span class="vazio__forma" aria-hidden="true"></span><h2 class="t-heading">Ainda não há filmes neste gênero.</h2><p class="mudo">Escolha outro gênero acima ou veja o catálogo completo.</p><a class="btn" href="#/filmes">Ver o catálogo</a></div>`}
+  </section>`);
+  $('#g-o').addEventListener('change', e => ir('#/generos/' + g.id + (e.target.value === 'nota' ? '' : '?o=' + e.target.value)));
+}
+
+/* ---------- Sobre ---------- */
+function telaSobre(){
+  titulo('Sobre o projeto');
+  const item = (t, forma = 'circulo') => `<li style="display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)"><span aria-hidden="true" style="flex:none;width:8px;height:8px;margin-top:9px;background:#11242f;${forma === 'circulo' ? 'border-radius:50%' : ''}"></span>${t}</li>`;
+  paginaPublica('sobre', `
+  <section class="container" style="position:relative;padding-top:clamp(48px,6vw,88px);padding-bottom:clamp(40px,5vw,64px)" aria-labelledby="titulo-sobre">
+    <div aria-hidden="true" style="position:absolute;right:-60px;top:40px;width:300px;height:300px;border-radius:50%;border:30px solid #fff"></div>
+    <div class="pilha" style="gap:20px;position:relative">
+      <span class="t-label rotulo">Sobre o projeto</span>
+      <h1 id="titulo-sobre" class="t-display-xl" style="font-size:clamp(36px,4.8vw,60px);line-height:1.05;max-width:18ch">Um guia para escolher o que assistir</h1>
+      <p class="t-body-lg mudo" style="max-width:60ch">O CineGuia é um catálogo web de filmes. Você filtra por gênero e classificação, lê a sinopse e vai direto ao streaming onde o filme está disponível.</p>
+    </div>
+  </section>
+  <section class="container" aria-label="Problema e objetivo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:24px">
+    <article class="pilha" style="gap:14px;padding:clamp(28px,4vw,44px);background:#fff;border:1px solid var(--line);border-radius:0 0 0 96px">
+      <span aria-hidden="true" style="width:48px;height:48px;border-radius:50%;border:8px solid #11242f"></span>
+      <span class="t-label mudo">O problema</span><h2 class="t-heading">Escolher o filme demora</h2>
+      <p class="mudo">As opções ficam espalhadas entre várias plataformas, e passar de uma para outra procurando algo para ver toma tempo.</p>
+    </article>
+    <article class="pilha escuro" style="position:relative;overflow:hidden;gap:14px;padding:clamp(28px,4vw,44px);background:#11242f;color:var(--ink);border-radius:0 96px 0 0">
+      <div aria-hidden="true" style="position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:#1c3a49"></div>
+      <span aria-hidden="true" style="position:relative;width:44px;height:44px;background:#e3a21a"></span>
+      <span class="t-label mudo" style="position:relative">O objetivo</span><h2 class="t-heading" style="position:relative">Encontrar e assistir num só lugar</h2>
+      <p class="mudo" style="position:relative">Reunir os filmes num catálogo com busca, filtros por gênero e classificação, sinopse e um link direto para assistir.</p>
+    </article>
+  </section>
+  <section class="container secao" aria-labelledby="titulo-perfis">
+    <div class="secao__cab"><div><span class="t-label rotulo">Quem usa</span><h2 id="titulo-perfis">Dois perfis, cada um com seu papel</h2></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:24px">
+      <div class="pilha cartao" style="gap:16px;padding:32px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px"><h3 class="t-heading">Visitante</h3><span class="selo-texto selo-texto--positivo">Sem login</span></div>
+        <p class="mudo">Qualquer pessoa que queira descobrir um filme para ver.</p>
+        <ul style="margin:0;padding:0;list-style:none">${['Navegar pelo catálogo e pelos gêneros','Buscar por título, filtrar e ordenar','Ver os detalhes de cada filme','Abrir o link de streaming'].map(t => item(t)).join('')}</ul>
+      </div>
+      <div class="pilha" style="gap:16px;padding:32px;background:var(--ambar-suave);border-radius:0 0 96px 0">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px"><h3 class="t-heading">Administrador</h3><span class="selo-texto">Login obrigatório</span></div>
+        <p class="mudo">A equipe do cineclube que mantém o catálogo atualizado.</p>
+        <ul style="margin:0;padding:0;list-style:none">${['Tudo o que o visitante faz','Cadastrar, editar e excluir filmes','Gerenciar gêneros e classificações','Enviar a capa ou informar a URL da imagem'].map(t => item(t,'quadrado')).join('')}</ul>
+      </div>
+    </div>
+  </section>
+  <section class="container secao" aria-labelledby="titulo-qual">
+    <div class="secao__cab"><div><span class="t-label rotulo">Segurança e qualidade</span><h2 id="titulo-qual">Feito para funcionar bem em qualquer tela</h2></div></div>
+    <ul style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px">
+      <li class="pilha cartao" style="gap:12px;border-radius:0 0 0 32px"><span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;border:6px solid var(--accent)"></span><span class="t-subheading">Conexão protegida</span><span class="t-small mudo">Todas as páginas usam HTTPS, e as rotas de administração só abrem com login.</span></li>
+      <li class="pilha cartao" style="gap:12px"><span aria-hidden="true" style="width:28px;height:28px;background:#11242f"></span><span class="t-subheading">Senhas criptografadas</span><span class="t-small mudo">As senhas ficam guardadas como hash, nunca em texto puro.</span></li>
+      <li class="pilha cartao" style="gap:12px"><span aria-hidden="true" style="width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:28px solid var(--petroleo)"></span><span class="t-subheading">Dados conferidos</span><span class="t-small mudo">Tudo o que é enviado passa por validação, o que protege contra ataques como SQL Injection e XSS.</span></li>
+      <li class="pilha cartao" style="gap:12px;border-radius:0 32px 0 0"><span aria-hidden="true" style="width:32px;height:16px;margin-top:16px;border-radius:32px 32px 0 0;background:var(--salvia)"></span><span class="t-subheading">Celular, tablet e computador</span><span class="t-small mudo">Funciona nas versões atuais do Chrome, Firefox, Edge e Safari, com páginas leves.</span></li>
+    </ul>
+  </section>
+  <section class="container secao" aria-labelledby="titulo-futuro" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:32px 64px;align-items:start;padding-bottom:clamp(56px,7vw,88px)">
+    <div class="pilha" style="gap:12px"><div style="display:flex;align-items:center;gap:12px"><h2 id="titulo-futuro" class="t-heading">Próximas versões</h2><span class="etiqueta">Em breve</span></div><p class="mudo">Para manter a primeira versão simples, estas funções ficaram para depois.</p></div>
+    <ul style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px">
+      ${['Cadastro de usuários comuns','Favoritos e “assistir depois”','Avaliações e comentários','Recomendações personalizadas','Integração com APIs de filmes','Estatísticas de acesso'].map(t => `<li style="display:flex;align-items:center;gap:14px;padding:16px 20px;border:1px dashed var(--ink-muted)"><span aria-hidden="true" style="flex:none;width:14px;height:14px;border-radius:50%;border:2px dashed var(--ink-muted)"></span>${t}</li>`).join('')}
+    </ul>
+  </section>
+  <section class="escuro" style="position:relative;overflow:hidden;background:#1c3a49;color:var(--ink);padding:clamp(48px,6vw,72px) 0" aria-labelledby="titulo-djvi">
+    <div aria-hidden="true" style="position:absolute;left:-100px;bottom:-140px;width:320px;height:320px;border-radius:50%;border:30px solid #2c5566"></div>
+    <div class="container" style="position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:32px 56px">
+      <span style="width:120px">${LOGO_DJVI.replace('width="72"','width="120"')}</span>
+      <div class="pilha" style="flex:1 1 420px;gap:10px"><h2 id="titulo-djvi" class="t-heading">Um sistema da DJVI Sistemas Web</h2><p class="mudo" style="max-width:64ch">O CineGuia é o primeiro sistema pronto da DJVI, empresa formada por Dayvid, João Marcos, Vitor e Isabella. Ele foi pensado para cineclubes, cinemas independentes e festivais.</p></div>
+      <a class="btn btn--secundario" href="#/filmes">Explorar o catálogo</a>
+    </div>
+  </section>`);
+}
+
+function tela404(msg){
+  titulo('Página não encontrada');
+  paginaPublica('', `<section class="container" style="padding:clamp(64px,8vw,120px) var(--gutter)">
+    <div class="vazio"><span class="vazio__forma" aria-hidden="true"></span><span class="t-label mudo">Erro 404</span><h1 class="t-heading">Página não encontrada.</h1>
+    <p class="mudo">${esc(msg || 'O endereço digitado não existe no CineGuia.')}</p><div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="#/filmes">Ir para o catálogo</a><a class="btn btn--contorno" href="#/">Página inicial</a></div></div></section>`);
+}
+
+/* =========================================================
+   LOGIN (RF10, RN08, RN09)
+   ========================================================= */
+function telaLogin(_, query){
+  if(adminLogado()){ location.replace('#' + (query.get('volta') || '/admin')); return; }
+  titulo('Entrar');
+  const expirou = query.get('expirou') === '1', saiu = query.get('saiu') === '1';
+  app.innerHTML = `<div class="login">
+    <section class="login__marca escuro" aria-label="CineGuia administração">
+      <div aria-hidden="true" style="position:absolute;right:-140px;bottom:-140px;width:480px;height:480px;border-radius:50%;border:44px solid #1c3a49"></div>
+      <div aria-hidden="true" style="position:absolute;right:120px;bottom:150px;width:56px;height:56px;background:#e3a21a"></div>
+      <div style="position:relative">${marca('#/','Voltar ao CineGuia')}</div>
+      <div class="pilha" style="position:relative;gap:16px;max-width:460px">
+        <span class="t-label mudo">Área do administrador</span>
+        <p class="t-display-lg" style="font-size:clamp(30px,3.6vw,44px);line-height:1.1">Mantenha o catálogo do seu cineclube em dia.</p>
+        <p class="mudo">Cadastre, edite e exclua filmes, gêneros e classificações em um só painel.</p>
+      </div>
+      <ul class="login__lista t-small mudo" style="position:relative;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;max-width:420px">
+        <li><span class="ponto-verde" aria-hidden="true"></span>Conexão protegida por HTTPS.</li>
+        <li><span class="ponto-verde" aria-hidden="true"></span>Sua senha é guardada como hash, nunca em texto puro.</li>
+        <li><span class="ponto-verde" aria-hidden="true" style="background:#e3a21a;border-radius:0"></span>A sessão termina sozinha após 30 minutos sem atividade.</li>
+      </ul>
+    </section>
+    <main class="login__form" id="conteudo" tabindex="-1"><div class="login__caixa">
+      ${expirou ? `<div class="aviso" role="status"><span class="aviso__status">Aviso</span><span>Sua sessão expirou por inatividade. Entre de novo para continuar.</span></div>` : ''}
+      ${saiu ? `<div class="aviso aviso--positivo" role="status"><span class="aviso__status">Sucesso</span><span>Você saiu. A sessão foi encerrada.</span></div>` : ''}
+      <div class="pilha" style="gap:8px"><h1 class="t-heading" style="font-size:32px;line-height:1.15">Entrar</h1><p class="mudo">Use o e-mail e a senha cadastrados para a sua equipe.</p></div>
+      <form id="form-login" novalidate class="pilha" style="gap:18px;padding:28px;background:#fff;border:1px solid var(--line);border-radius:0 0 48px 0">
+        <div class="campo"><label class="campo__rotulo" for="l-email">E-mail</label><input class="controle" id="l-email" type="email" autocomplete="username" placeholder="nome@cineguia.com" aria-describedby="l-email-erro"><span class="campo__erro" id="l-email-erro" hidden></span></div>
+        <div class="campo"><label class="campo__rotulo" for="l-senha">Senha</label><input class="controle" id="l-senha" type="password" autocomplete="current-password" aria-describedby="l-senha-erro"><span class="campo__erro" id="l-senha-erro" hidden></span>
+          <label class="marcar t-small" style="margin-top:6px"><input type="checkbox" id="l-mostrar">Mostrar senha</label></div>
+        <div id="l-falha"></div>
+        <button class="btn btn--lg btn--bloco" type="submit">Entrar</button>
+      </form>
+      <div class="caixa-ambar"><span class="t-label" style="color:#52616b">Para testar o protótipo</span><span>E-mail <span class="t-code">maria@cineguia.com</span> e senha <span class="t-code">cineguia123</span>.</span></div>
+      <a href="#/" style="align-self:flex-start;font-weight:600;padding:10px 0">Voltar ao catálogo</a>
+    </div></main></div>`;
+  const erro = (id, msg) => { const el = $('#' + id + '-erro'), inp = $('#' + id); el.hidden = !msg; el.textContent = msg || ''; inp.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
+  $('#l-mostrar').addEventListener('change', e => { $('#l-senha').type = e.target.checked ? 'text' : 'password'; });
+  ['l-email','l-senha'].forEach(id => $('#' + id).addEventListener('input', () => { erro(id, ''); $('#l-falha').innerHTML = ''; }));
+  $('#form-login').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = $('#l-email').value.trim().toLowerCase(), senha = $('#l-senha').value;
+    let eE = '', eS = '';
+    if(!email) eE = 'Informe o e-mail.'; else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) eE = 'Digite um e-mail válido, como nome@cineguia.com.';
+    if(!senha) eS = 'Informe a senha.';
+    erro('l-email', eE); erro('l-senha', eS);
+    if(eE || eS){ $(eE ? '#l-email' : '#l-senha').focus(); return; }
+    const adm = db.administradores.find(a => a.email.toLowerCase() === email);
+    if(!adm || sha256(adm.senha_sal + senha) !== adm.senha_hash){
+      $('#l-falha').innerHTML = `<div class="aviso aviso--negativo" role="alert"><span class="aviso__status">Erro</span><span>E-mail ou senha incorretos. Confira e tente de novo.</span></div>`;
+      return;
+    }
+    iniciarSessao(adm.id);
+    aviso('positivo','Sucesso','Você entrou como ' + adm.nome + '.');
+    location.replace('#' + (query.get('volta') && query.get('volta').startsWith('/admin') ? query.get('volta') : '/admin'));
+  });
+}
+
+/* =========================================================
+   ÁREA ADMINISTRATIVA
+   ========================================================= */
+function paginaAdmin(ativo, adm, conteudo){
+  const menu = [['#/admin','Painel','painel'],['#/admin/filmes','Filmes','filmes'],['#/admin/generos','Gêneros','generos'],['#/admin/classificacoes','Classificações','classificacoes']];
+  app.innerHTML = `<header class="adm-topo escuro"><div class="adm-topo__linha">
+      <div style="display:flex;align-items:center;gap:16px">${marca('#/admin','CineGuia, painel')}<span class="etiqueta">Administração</span></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px">
+        <span class="t-small mudo sessao-info"><span class="ponto-verde" aria-hidden="true"></span>Sessão ativa · expira após 30 min sem uso</span>
+        <span class="usuario"><span class="avatar" aria-hidden="true">${esc(adm.nome.charAt(0))}</span><span class="pilha"><span style="font-weight:600">${esc(adm.nome)}</span><span class="mudo">${esc(adm.email)}</span></span></span>
+        <button type="button" class="btn btn--contorno btn--sm" id="sair">Sair</button>
+      </div></div></header>
+    <div class="adm-corpo">
+      <nav class="adm-menu" aria-label="Administração">
+        ${menu.map(([h,r,k]) => `<a href="${h}" ${k === ativo ? 'aria-current="page"' : ''}>${r}</a>`).join('')}
+        <hr><a href="#/admin/filmes/novo" class="adm-menu__novo" ${ativo === 'novo' ? 'aria-current="page"' : ''}>Cadastrar filme</a>
+        <a href="#/" class="adm-menu__site">Ver o site público</a>
+      </nav>
+      <main class="adm-conteudo" id="conteudo" tabindex="-1">${conteudo}</main>
+    </div>`;
+  $('#sair').addEventListener('click', () => { encerrarSessao(); location.replace('#/admin/login?saiu=1'); });
+}
+function migalhasAdmin(itens){return `<nav class="migalhas" aria-label="Você está em"><a href="#/admin">Painel</a>${itens.map(([h,t]) => `<span aria-hidden="true">/</span>` + (h ? `<a href="${h}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`)).join('')}</nav>`;}
+
+/* ---------- Painel (RF12) ---------- */
+function telaPainel(_, __, adm){
+  titulo('Painel');
+  const recentes = db.filmes.slice().sort((a,b) => new Date(b.criado_em) - new Date(a.criado_em)).slice(0,5);
+  const generosVazios = db.generos.filter(g => !qtdGenero(g.id)).length;
+  const mes = new Date(); const noMes = db.filmes.filter(f => { const d = new Date(f.criado_em); return d.getMonth() === mes.getMonth() && d.getFullYear() === mes.getFullYear(); }).length;
+  paginaAdmin('painel', adm, `
+    <div class="adm-titulo"><div><span class="t-label mudo">Painel</span><h1>Olá, ${esc(adm.nome.split(' ')[0])}</h1><p class="mudo">Veja como está o catálogo e escolha o que fazer.</p></div><a class="btn" href="#/admin/filmes/novo">Cadastrar filme</a></div>
+    <ul class="numeros" aria-label="Resumo do catálogo">
+      <li style="background:#11242f;color:#f3f5f4;border-color:#11242f;border-radius:0 0 0 32px"><span class="t-label" style="color:#b4c1c8">Filmes</span><strong>${db.filmes.length}</strong><span class="t-small" style="color:#b4c1c8">${plural(noMes,'cadastrado','cadastrados')} este mês</span></li>
+      <li><span class="t-label mudo">Gêneros</span><strong>${db.generos.length}</strong><span class="t-small mudo">${generosVazios ? plural(generosVazios,'sem filmes','sem filmes') : 'Todos com filmes'}</span></li>
+      <li><span class="t-label mudo">Classificações</span><strong>${db.classificacoes.length}</strong><span class="t-small mudo">Faixas de idade</span></li>
+      <li style="background:#e3a21a;border-color:#e3a21a;border-radius:0 32px 0 0"><span class="t-label" style="color:#3d3010">Administradores</span><strong>${db.administradores.length}</strong><span class="t-small" style="color:#3d3010">Você está conectado</span></li>
+    </ul>
+    <section class="pilha" style="gap:14px" aria-labelledby="t-atalhos"><h2 id="t-atalhos" class="t-subheading">Atalhos</h2>
+      <div class="grade-atalhos">
+        <a class="atalho-adm" href="#/admin/filmes/novo"><span aria-hidden="true" style="flex:none;width:44px;height:44px;background:#e3a21a;display:flex;align-items:center;justify-content:center;font:500 26px/1 var(--font-mono)">+</span><span class="pilha"><span style="font-weight:600">Cadastrar filme</span><span class="t-small mudo">Título, capa, sinopse e link</span></span></a>
+        <a class="atalho-adm" href="#/admin/filmes"><span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;border:7px solid #11242f"></span><span class="pilha"><span style="font-weight:600">Lista de filmes</span><span class="t-small mudo">Editar e excluir</span></span></a>
+        <a class="atalho-adm" href="#/admin/generos"><span aria-hidden="true" style="flex:none;width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:38px solid #2c5566"></span><span class="pilha"><span style="font-weight:600">Gêneros</span><span class="t-small mudo">Criar, renomear e excluir</span></span></a>
+        <a class="atalho-adm" href="#/admin/classificacoes"><span aria-hidden="true" style="flex:none;width:44px;height:22px;margin-top:22px;border-radius:44px 44px 0 0;background:#c9d6d3"></span><span class="pilha"><span style="font-weight:600">Classificações</span><span class="t-small mudo">Faixas de idade</span></span></a>
+      </div></section>
+    <section class="pilha" style="gap:14px" aria-labelledby="t-recentes">
+      <div class="adm-titulo"><h2 id="t-recentes" class="t-subheading">Filmes cadastrados por último</h2><a href="#/admin/filmes" style="font-weight:600;padding:10px 0">Ver todos os ${db.filmes.length}</a></div>
+      <div class="caixa-tabela"><table class="tabela tabela--cartoes" style="min-width:640px">
+        <caption class="sr-only">Filmes cadastrados por último</caption>
+        <thead><tr><th scope="col">Filme</th><th scope="col">Gêneros</th><th scope="col">Classificação</th><th scope="col">Cadastrado em</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>${recentes.map(f => { const c = classif(f.classificacao_id); return `<tr>
+          <td class="td-filme"><span class="filme-celula">${capa(f,{mini:true})}<span class="pilha"><span style="font-weight:600">${esc(f.titulo)}</span><span class="t-small mudo">${esc(f.ano_lancamento)}</span></span></span></td>
+          <td class="t-small" data-rotulo="Gêneros">${esc(generosDe(f.id).map(g => g.nome).join(', '))}</td>
+          <td data-rotulo="Classificação"><span style="display:inline-flex;align-items:center;gap:8px" class="t-small">${selo(c,'p')}<span aria-hidden="true">${esc(c ? c.nome : '—')}</span></span></td>
+          <td class="t-code mudo" style="font-size:13px;white-space:nowrap" data-rotulo="Cadastrado em">${fmtData(f.criado_em)}</td>
+          <td class="td-acoes"><span class="acoes"><a class="acao" href="#/admin/filmes/${f.id}/editar">Editar<span class="sr-only"> ${esc(f.titulo)}</span></a></span></td></tr>`; }).join('')}</tbody>
+      </table></div>
+    </section>
+    <section class="pilha cartao" style="gap:14px" aria-labelledby="t-sessao">
+      <h2 id="t-sessao" class="t-subheading">Sessão e dados do protótipo</h2>
+      <p class="t-small mudo">Esta área só abre para administradores com login. A sessão termina após 30 minutos sem uso. Os dados ficam salvos neste navegador.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <button type="button" class="btn btn--contorno btn--sm" id="expirar">Simular sessão expirada</button>
+        <button type="button" class="btn btn--contorno btn--sm" id="restaurar">Restaurar dados de exemplo</button>
+      </div>
+    </section>`);
+  $('#expirar').addEventListener('click', () => {
+    const s = lerSessao(); s.ultimoUso = Date.now() - TEMPO_SESSAO - 1000; armazem.gravar(CHAVE_SESSAO, JSON.stringify(s));
+    location.replace('#/admin/login?expirou=1&volta=%2Fadmin'); encerrarSessao();
+  });
+  $('#restaurar').addEventListener('click', async () => {
+    const ok = await dialogo({titulo:'Restaurar dados de exemplo?', texto:'Os filmes, gêneros e classificações voltam ao estado original. Tudo o que você cadastrou será perdido.', botoes:[{rotulo:'Sim, restaurar', classe:'btn--perigo', valor:true},{rotulo:'Cancelar', classe:'btn--contorno', valor:false}]});
+    if(!ok) return;
+    restaurarDados(); iniciarSessao(1); aviso('positivo','Sucesso','Dados de exemplo restaurados.'); render();
+  });
+}
+
+/* ---------- Lista de filmes (RF14, RF16, RN07) ---------- */
+function telaAdminFilmes(_, query, adm){
+  titulo('Filmes · administração');
+  const st = {q:query.get('q') || '', g:query.get('g') || '', c:query.get('c') || ''};
+  paginaAdmin('filmes', adm, `
+    ${migalhasAdmin([['','Filmes']])}
+    <div class="adm-titulo"><div><h1>Filmes</h1><p class="mudo">Todos os filmes do catálogo. Use a busca e os filtros para achar um registro.</p></div><a class="btn" href="#/admin/filmes/novo">Cadastrar filme</a></div>
+    <div role="search" aria-label="Filtrar filmes" class="cartao" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px;align-items:end;padding:20px">
+      <div class="campo"><label class="campo__rotulo" for="a-q">Buscar por título</label><input class="controle" id="a-q" type="search" placeholder="Digite parte do título" value="${esc(st.q)}" autocomplete="off"></div>
+      <div class="campo"><label class="campo__rotulo" for="a-g">Gênero</label><div class="selecao"><select class="controle" id="a-g">${opGeneros(st.g,'Todos')}</select></div></div>
+      <div class="campo"><label class="campo__rotulo" for="a-c">Classificação</label><div class="selecao"><select class="controle" id="a-c">${opClassif(st.c,'Todas')}</select></div></div>
+    </div>
+    <p role="status" id="a-resumo" style="font-weight:600"></p>
+    <div class="caixa-tabela"><table class="tabela tabela--cartoes" style="min-width:860px">
+      <caption class="sr-only">Filmes cadastrados</caption>
+      <thead><tr><th scope="col">Filme</th><th scope="col">Gêneros</th><th scope="col">Classificação</th><th scope="col">Nota</th><th scope="col">Link de streaming</th><th scope="col" style="text-align:right">Ações</th></tr></thead>
+      <tbody id="a-linhas"></tbody></table><p id="a-vazio" class="mudo" style="padding:28px 20px" hidden>Nenhum filme encontrado com esses filtros.</p></div>`);
+  const atualizar = () => {
+    const lista = ordenarFilmes(db.filmes.filter(f => {
+      if(st.q && !norm(f.titulo).includes(norm(st.q))) return false;
+      if(st.g && !db.filmeGenero.some(r => r.filme_id === f.id && r.genero_id === Number(st.g))) return false;
+      if(st.c && f.classificacao_id !== Number(st.c)) return false; return true;
+    }), 'titulo');
+    $('#a-resumo').textContent = `${lista.length} de ${plural(db.filmes.length,'filme','filmes')}`;
+    $('#a-vazio').hidden = lista.length > 0;
+    $('#a-linhas').innerHTML = lista.map(f => { const c = classif(f.classificacao_id); return `<tr>
+      <td class="td-filme"><span class="filme-celula">${capa(f,{mini:true})}<span class="pilha"><span style="font-weight:600">${esc(f.titulo)}</span><span class="t-small mudo">${esc(f.ano_lancamento)}${f.duracao_min ? ' · ' + esc(f.duracao_min) + ' min' : ''}</span></span></span></td>
+      <td class="t-small" data-rotulo="Gêneros">${esc(generosDe(f.id).map(g => g.nome).join(', '))}</td>
+      <td data-rotulo="Classificação"><span class="t-small" style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${selo(c,'p')}<span aria-hidden="true">${esc(c ? c.nome : '—')}</span></span></td>
+      <td data-rotulo="Nota" style="font:500 14px/22px var(--font-mono)">${f.nota != null && f.nota !== '' ? fmtNota(f.nota) : '—'}</td>
+      <td class="t-code mudo" data-rotulo="Link" style="font-size:13px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.link_streaming.replace(/^https?:\/\//,''))}</td>
+      <td class="td-acoes"><span class="acoes"><a class="acao" href="#/filmes/${f.id}">Ver<span class="sr-only"> ${esc(f.titulo)} no site</span></a><a class="acao" href="#/admin/filmes/${f.id}/editar">Editar<span class="sr-only"> ${esc(f.titulo)}</span></a><button type="button" class="acao acao--excluir" data-excluir="${f.id}">Excluir<span class="sr-only"> ${esc(f.titulo)}</span></button></span></td></tr>`; }).join('');
+    trocarQuery('/admin/filmes', st);
+  };
+  $('#a-q').addEventListener('input', e => { st.q = e.target.value; atualizar(); });
+  $('#a-g').addEventListener('change', e => { st.g = e.target.value; atualizar(); });
+  $('#a-c').addEventListener('change', e => { st.c = e.target.value; atualizar(); });
+  $('#a-linhas').addEventListener('click', async e => {
+    const b = e.target.closest('[data-excluir]'); if(!b) return;
+    const f = filme(b.dataset.excluir); if(!f) return;
+    const ok = await confirmarExclusao('filme', f.titulo, 'do catálogo e deixará de aparecer para os visitantes. ');
+    if(!ok) return;
+    db.filmes = db.filmes.filter(x => x.id !== f.id);
+    db.filmeGenero = db.filmeGenero.filter(r => r.filme_id !== f.id);
+    salvarDb(); aviso('positivo','Sucesso',`O filme “${f.titulo}” foi excluído.`); atualizar();
+  });
+  atualizar();
+}
+
+/* ---------- Formulário de filme (RF13, RF15, RF19, RN02 a RN05) ---------- */
+function lerImagem(arquivo){
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = reject;
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const fator = Math.min(1, 480 / img.width, 720 / img.height);
+        const cv = document.createElement('canvas'); cv.width = Math.round(img.width * fator); cv.height = Math.round(img.height * fator);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL('image/jpeg', .82));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(arquivo);
+  });
+}
+function telaFormFilme([id], _, adm){
+  const editando = !!id, orig = editando ? filme(id) : null;
+  if(editando && !orig){ paginaAdmin('filmes', adm, `<div class="vazio"><span class="vazio__forma" aria-hidden="true"></span><h1 class="t-heading">Filme não encontrado.</h1><p class="mudo">Ele pode ter sido excluído.</p><a class="btn" href="#/admin/filmes">Voltar à lista</a></div>`); return; }
+  titulo(editando ? 'Editar filme' : 'Cadastrar filme');
+  const v = editando ? {titulo:orig.titulo, ano:String(orig.ano_lancamento), duracao:orig.duracao_min ? String(orig.duracao_min) : '', nota:orig.nota != null && orig.nota !== '' ? String(orig.nota).replace('.',',') : '', sinopse:orig.sinopse, imagem:orig.imagem_url, link:orig.link_streaming, plataforma:orig.plataforma || '', classif:String(orig.classificacao_id), generos:generosDe(orig.id).map(g => g.id)}
+    : {titulo:'', ano:'', duracao:'', nota:'', sinopse:'', imagem:'', link:'', plataforma:'', classif:'', generos:[]};
+  let modoCapa = v.imagem && v.imagem.startsWith('data:') ? 'arquivo' : (editando ? 'url' : 'arquivo');
+  const campo = (id, rot, attrs = '', dica = '') => `<div class="campo"><label class="campo__rotulo" for="${id}">${rot}</label><input class="controle" id="${id}" ${attrs} aria-describedby="${id}-erro ${dica ? id + '-dica' : ''}">${dica ? `<span class="campo__dica" id="${id}-dica">${dica}</span>` : ''}<span class="campo__erro" id="${id}-erro" hidden></span></div>`;
+  const anoMax = new Date().getFullYear() + 1;
+  paginaAdmin(editando ? 'filmes' : 'novo', adm, `
+    ${migalhasAdmin([['#/admin/filmes','Filmes'],['', editando ? 'Editar filme' : 'Cadastrar filme']])}
+    <div class="adm-titulo"><div><h1>${editando ? 'Editar filme' : 'Cadastrar filme'}</h1><p class="mudo">${editando ? 'Altere qualquer campo e salve. As mudanças aparecem na hora para os visitantes.' : 'Preencha os dados. O filme aparece no catálogo assim que for salvo.'}</p></div>
+    ${editando ? `<span class="t-code mudo" style="font-size:13px">Criado em ${fmtData(orig.criado_em)} · atualizado em ${fmtData(orig.atualizado_em)}</span>` : ''}</div>
+    <div id="resumo-erros"></div>
+    <div class="form-adm">
+      <form id="form-filme" novalidate>
+        <p class="t-small mudo">Campos com * são obrigatórios.</p>
+        <fieldset class="bloco"><legend>Dados do filme</legend>
+          ${campo('ff-titulo','Título *',`maxlength="150" value="${esc(v.titulo)}"`,'Até 150 caracteres.')}
+          <div class="grade-3">
+            ${campo('ff-ano','Ano de lançamento *',`inputmode="numeric" placeholder="Ex.: 2014" value="${esc(v.ano)}"`)}
+            ${campo('ff-duracao','Duração (minutos)',`inputmode="numeric" placeholder="Ex.: 169" value="${esc(v.duracao)}"`)}
+            ${campo('ff-nota','Nota (0 a 10)',`inputmode="decimal" placeholder="Ex.: 8,7" value="${esc(v.nota)}"`)}
+          </div>
+          <div class="campo"><label class="campo__rotulo" for="ff-sinopse">Sinopse *</label><textarea class="controle" id="ff-sinopse" rows="4" aria-describedby="ff-sinopse-erro ff-sinopse-dica">${esc(v.sinopse)}</textarea><span class="campo__dica" id="ff-sinopse-dica">Um resumo curto, sem revelar o final.</span><span class="campo__erro" id="ff-sinopse-erro" hidden></span></div>
+        </fieldset>
+        <fieldset class="bloco"><legend>Capa *</legend>
+          <div class="segmentos" role="group" aria-label="Como informar a capa"><button type="button" data-modo="arquivo">Enviar arquivo</button><button type="button" data-modo="url">Informar URL</button></div>
+          <div id="capa-arquivo">
+            <label class="zona-envio" id="zona"><span aria-hidden="true" style="position:relative;display:block;width:40px;height:40px"><span style="position:absolute;left:0;bottom:0;width:30px;height:30px;border-radius:50%;border:5px solid #11242f"></span><span style="position:absolute;right:0;top:0;width:12px;height:12px;background:#e3a21a"></span></span>
+              <span style="font-weight:600" id="zona-texto">Clique para escolher a imagem ou arraste até aqui</span>
+              <span class="t-small mudo">JPG, PNG ou WebP, até 2 MB. Proporção 2:3, como um cartaz.</span>
+              <input type="file" id="ff-arquivo" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
+          </div>
+          <div id="capa-url">${campo('ff-url','URL da imagem',`placeholder="https://… ou /uploads/arquivo.jpg" value="${esc(v.imagem && !v.imagem.startsWith('data:') ? v.imagem : '')}"`)}</div>
+          <span class="campo__erro" id="ff-capa-erro" hidden></span>
+        </fieldset>
+        <fieldset class="bloco"><legend>Gênero e classificação</legend>
+          <div class="pilha" style="gap:10px" role="group" aria-labelledby="rot-generos" id="ff-generos" tabindex="-1">
+            <span class="campo__rotulo" id="rot-generos">Gêneros * <small>(escolha ao menos um)</small></span>
+            <div class="grade-generos">${db.generos.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(g => `<label class="marcar"><input type="checkbox" name="genero" value="${g.id}" ${v.generos.includes(g.id) ? 'checked' : ''}>${esc(g.nome)}</label>`).join('')}</div>
+            <span class="campo__erro" id="ff-generos-erro" hidden></span>
+          </div>
+          <div class="campo" style="max-width:320px"><label class="campo__rotulo" for="ff-classif">Classificação *</label><div class="selecao"><select class="controle" id="ff-classif" aria-describedby="ff-classif-erro ff-classif-dica">${opClassif(v.classif,'Escolha uma classificação')}</select></div><span class="campo__dica" id="ff-classif-dica">Cada filme tem exatamente uma.</span><span class="campo__erro" id="ff-classif-erro" hidden></span></div>
+        </fieldset>
+        <fieldset class="bloco"><legend>Onde assistir</legend>
+          ${campo('ff-link','Link de streaming *',`type="url" placeholder="https://plataforma.com/filme/nome-do-filme" value="${esc(v.link)}"`,'Comece com http:// ou https://. É para onde o botão Assistir agora leva.')}
+          ${campo('ff-plataforma','Plataforma',`maxlength="50" placeholder="Ex.: Netflix" value="${esc(v.plataforma)}"`)}
+        </fieldset>
+        <div style="display:flex;flex-wrap:wrap;gap:12px"><button class="btn btn--lg" type="submit">${editando ? 'Salvar alterações' : 'Salvar filme'}</button><a class="btn btn--contorno btn--lg" href="#/admin/filmes">Cancelar</a></div>
+      </form>
+      <aside class="previa" aria-label="Prévia do cartão">
+        <span class="t-label mudo">Como o visitante verá</span>
+        <div class="card-filme" style="pointer-events:none" id="previa"></div>
+        <div class="caixa-ambar"><span class="t-label" style="color:#52616b">Regras do cadastro</span>
+          <span>Título, sinopse, capa e link são obrigatórios.</span><span>Ao menos um gênero e exatamente uma classificação.</span><span>O link deve começar com http:// ou https://.</span><span>Não pode haver dois filmes com o mesmo título e ano.</span></div>
+      </aside>
+    </div>`);
+
+  const idPrevia = editando ? orig.id : (db.seq.filme + 1);
+  const ler = () => ({
+    titulo:$('#ff-titulo').value, ano:$('#ff-ano').value, duracao:$('#ff-duracao').value, nota:$('#ff-nota').value,
+    sinopse:$('#ff-sinopse').value, link:$('#ff-link').value, plataforma:$('#ff-plataforma').value, classif:$('#ff-classif').value,
+    imagem: modoCapa === 'arquivo' ? (v.imagemArquivo || (v.imagem && v.imagem.startsWith('data:') ? v.imagem : '')) : $('#ff-url').value.trim(),
+    generos:$$('input[name="genero"]:checked').map(i => Number(i.value))
+  });
+  const previa = () => {
+    const d = ler(); const c = classif(d.classif);
+    const gs = d.generos.map(genero).filter(Boolean).map(g => g.nome);
+    $('#previa').innerHTML = capa({id:idPrevia, titulo:d.titulo.trim() || 'Título do filme', imagem_url:d.imagem})
+      + `<span class="card-filme__corpo"><span class="card-filme__topo"><span class="card-filme__titulo">${esc(d.titulo.trim() || 'Título do filme')}</span>${c ? selo(c) : ''}</span>
+         <span class="card-filme__meta">${esc(d.ano || 'Ano')} · ${esc(gs.join(', ') || 'Gêneros')}</span>${notaHtml(d.nota ? String(d.nota).replace(',','.') : null)}</span>`;
+  };
+  const trocarModo = m => {
+    modoCapa = m;
+    $$('.segmentos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m ? 'true' : 'false'));
+    $('#capa-arquivo').hidden = m !== 'arquivo'; $('#capa-url').hidden = m !== 'url'; previa();
+  };
+  $$('.segmentos button').forEach(b => b.addEventListener('click', () => trocarModo(b.dataset.modo)));
+  const usarArquivo = async arq => {
+    const eCapa = $('#ff-capa-erro');
+    if(!arq) return;
+    if(!/^image\/(jpeg|png|webp)$/.test(arq.type)){ eCapa.hidden = false; eCapa.textContent = 'Use uma imagem JPG, PNG ou WebP.'; return; }
+    if(arq.size > 2 * 1024 * 1024){ eCapa.hidden = false; eCapa.textContent = 'A imagem passa de 2 MB. Escolha um arquivo menor.'; return; }
+    try{ v.imagemArquivo = await lerImagem(arq); eCapa.hidden = true; $('#zona-texto').textContent = 'Arquivo escolhido: ' + arq.name; previa(); }
+    catch(err){ eCapa.hidden = false; eCapa.textContent = 'Não foi possível ler esta imagem.'; }
+  };
+  $('#ff-arquivo').addEventListener('change', e => usarArquivo(e.target.files[0]));
+  const zona = $('#zona');
+  ['dragenter','dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add('arrastando'); }));
+  ['dragleave','drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove('arrastando'); }));
+  zona.addEventListener('drop', e => usarArquivo(e.dataTransfer.files[0]));
+  if(v.imagem && v.imagem.startsWith('data:')) $('#zona-texto').textContent = 'Imagem enviada. Clique para trocar.';
+  $('#form-filme').addEventListener('input', previa);
+  $('#form-filme').addEventListener('change', previa);
+  trocarModo(modoCapa);
+
+  const validar = d => {
+    const e = {};
+    const t = d.titulo.trim(), ano = parseInt(d.ano, 10);
+    if(!t) e['ff-titulo'] = 'Informe o título do filme.';
+    if(!d.ano.trim()) e['ff-ano'] = 'Informe o ano de lançamento.';
+    else if(!/^\d{4}$/.test(d.ano.trim()) || ano < 1888 || ano > anoMax) e['ff-ano'] = `Use um ano entre 1888 e ${anoMax}.`;
+    if(t && !e['ff-ano'] && db.filmes.some(f => f.id !== (orig && orig.id) && norm(f.titulo) === norm(t) && f.ano_lancamento === ano))
+      e['ff-titulo'] = `Já existe um filme com este título e o ano ${ano} no catálogo.`;
+    if(d.duracao.trim() && (!/^\d+$/.test(d.duracao.trim()) || Number(d.duracao) <= 0 || Number(d.duracao) > 1000)) e['ff-duracao'] = 'Use um número de minutos entre 1 e 1000.';
+    if(d.nota.trim()){ const n = Number(d.nota.replace(',','.')); if(isNaN(n) || n < 0 || n > 10) e['ff-nota'] = 'A nota vai de 0 a 10, como 8,7.'; }
+    if(!d.sinopse.trim()) e['ff-sinopse'] = 'Escreva a sinopse.';
+    if(!d.imagem) e['ff-capa'] = modoCapa === 'arquivo' ? 'Envie a imagem da capa ou informe a URL.' : 'Informe a URL da imagem da capa.';
+    else if(modoCapa === 'url' && !/^(https?:\/\/\S+|\/\S+)$/i.test(d.imagem)) e['ff-capa'] = 'A URL da imagem deve começar com http://, https:// ou /.';
+    if(!d.generos.length) e['ff-generos'] = 'Escolha ao menos um gênero.';
+    if(!d.classif) e['ff-classif'] = 'Escolha uma classificação.';
+    if(!d.link.trim()) e['ff-link'] = 'Informe o link de streaming.';
+    else if(!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(d.link.trim())) e['ff-link'] = 'O link deve começar com http:// ou https://, como https://plataforma.com/filme.';
+    return e;
+  };
+  const mostrarErros = e => {
+    ['ff-titulo','ff-ano','ff-duracao','ff-nota','ff-sinopse','ff-capa','ff-generos','ff-classif','ff-link','ff-plataforma'].forEach(id => {
+      const el = $('#' + id + '-erro'); if(!el) return; el.hidden = !e[id]; el.textContent = e[id] || '';
+      const inp = $('#' + id); if(inp && inp.matches('input,select,textarea')) inp.setAttribute('aria-invalid', e[id] ? 'true' : 'false');
+    });
+    const ids = Object.keys(e);
+    $('#resumo-erros').innerHTML = ids.length ? `<div class="resumo-erros" role="alert" tabindex="-1" id="caixa-erros"><strong>Erro: corrija ${plural(ids.length,'campo','campos')} antes de salvar.</strong><ul>${ids.map(id => `<li><a href="#${id === 'ff-capa' ? (modoCapa === 'url' ? 'ff-url' : 'ff-arquivo') : id}" data-focar>${esc(e[id])}</a></li>`).join('')}</ul></div>` : '';
+    return ids;
+  };
+  $('#resumo-erros').addEventListener('click', ev => { const a = ev.target.closest('[data-focar]'); if(!a) return; ev.preventDefault(); const alvo = $(a.getAttribute('href')); if(alvo){ (alvo.type === 'file' ? $('#zona') : alvo).scrollIntoView({block:'center'}); alvo.focus(); } });
+  $('#form-filme').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const d = ler(), erros = validar(d), ids = mostrarErros(erros);
+    if(ids.length){ const cx = $('#caixa-erros'); cx.scrollIntoView({behavior:'smooth', block:'start'}); cx.focus({preventScroll:true}); return; }
+    const agora = agoraIso();
+    const dados = {titulo:d.titulo.trim(), sinopse:d.sinopse.trim(), imagem_url:d.imagem, link_streaming:d.link.trim(), plataforma:d.plataforma.trim(),
+      ano_lancamento:parseInt(d.ano,10), duracao_min:d.duracao.trim() ? parseInt(d.duracao,10) : null, nota:d.nota.trim() ? Math.round(Number(d.nota.replace(',','.'))*10)/10 : null,
+      classificacao_id:Number(d.classif), atualizado_em:agora};
+    let fid;
+    if(editando){ Object.assign(orig, dados); fid = orig.id; }
+    else { fid = ++db.seq.filme; db.filmes.push(Object.assign({id:fid, criado_em:agora}, dados)); }
+    db.filmeGenero = db.filmeGenero.filter(r => r.filme_id !== fid).concat(d.generos.map(g => ({filme_id:fid, genero_id:g})));
+    salvarDb();
+    aviso('positivo','Sucesso', editando ? `Alterações em “${dados.titulo}” salvas.` : `Filme “${dados.titulo}” cadastrado.`);
+    ir('#/admin/filmes');
+  });
+}
+
+/* ---------- Gêneros (RF17, RN06, RN07) ---------- */
+function telaGeneros(_, __, adm){
+  titulo('Gêneros · administração');
+  let editId = null;
+  paginaAdmin('generos', adm, `
+    ${migalhasAdmin([['','Gêneros']])}
+    <div class="adm-titulo"><div><h1>Gêneros</h1><p class="mudo" style="max-width:64ch">Os gêneros aparecem nos filtros do catálogo. Um gênero que ainda tem filmes vinculados não pode ser excluído.</p></div></div>
+    <form id="form-genero" novalidate class="cartao" style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;padding:20px;border-radius:0 0 0 32px">
+      <div class="campo" style="flex:1 1 280px"><label class="campo__rotulo" for="ng-nome">Novo gênero</label><input class="controle" id="ng-nome" placeholder="Ex.: Policial" maxlength="60" aria-describedby="ng-nome-erro"><span class="campo__erro" id="ng-nome-erro" hidden></span></div>
+      <button class="btn" type="submit" style="margin-top:26px">Adicionar gênero</button>
+    </form>
+    <p role="status" id="g-resumo" style="font-weight:600"></p>
+    <div class="caixa-tabela"><table class="tabela tabela--cartoes" style="min-width:600px"><caption class="sr-only">Gêneros cadastrados</caption>
+      <thead><tr><th scope="col">Nome</th><th scope="col">Filmes vinculados</th><th scope="col" style="text-align:right">Ações</th></tr></thead><tbody id="g-linhas"></tbody></table></div>`);
+  const existe = (nome, ignorar) => db.generos.some(g => g.id !== ignorar && norm(g.nome) === norm(nome));
+  const atualizar = (focar) => {
+    const lista = db.generos.slice().sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR'));
+    const max = Math.max(1, ...lista.map(g => qtdGenero(g.id)));
+    $('#g-resumo').textContent = plural(lista.length,'gênero cadastrado','gêneros cadastrados');
+    $('#g-linhas').innerHTML = lista.map(g => { const n = qtdGenero(g.id); return `<tr>
+      <td class="td-filme">${editId === g.id ? `<form class="edicao" data-id="${g.id}" novalidate style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;max-width:520px"><div class="campo" style="flex:1 1 200px"><label class="campo__rotulo" for="eg-${g.id}">Novo nome</label><input class="controle" id="eg-${g.id}" value="${esc(g.nome)}" maxlength="60" aria-describedby="eg-${g.id}-erro"><span class="campo__erro" id="eg-${g.id}-erro" hidden></span></div><span style="display:flex;gap:8px;margin-top:26px"><button class="acao" type="submit">Salvar</button><button class="acao" type="button" data-cancelar>Cancelar</button></span></form>` : `<span style="font-weight:600">${esc(g.nome)}</span>`}</td>
+      <td data-rotulo="Filmes vinculados"><span class="medidor"><span class="medidor__barra" aria-hidden="true"><span style="width:${n/max*100}%"></span></span>${plural(n,'filme','filmes')}</span></td>
+      <td class="td-acoes"><span class="acoes">${n ? `<a class="acao" href="#/admin/filmes?g=${g.id}">Ver filmes<span class="sr-only"> de ${esc(g.nome)}</span></a>` : ''}<button type="button" class="acao" data-renomear="${g.id}">Renomear<span class="sr-only"> ${esc(g.nome)}</span></button><button type="button" class="acao acao--excluir" data-excluir="${g.id}">Excluir<span class="sr-only"> ${esc(g.nome)}</span></button></span></td></tr>`; }).join('');
+    if(focar) { const el = $(focar); if(el){ el.focus(); if(el.select) el.select(); } }
+  };
+  $('#form-genero').addEventListener('submit', e => {
+    e.preventDefault(); const nome = $('#ng-nome').value.trim(), er = $('#ng-nome-erro');
+    let msg = ''; if(!nome) msg = 'Digite o nome do gênero.'; else if(existe(nome)) msg = 'Já existe um gênero com esse nome.';
+    er.hidden = !msg; er.textContent = msg; $('#ng-nome').setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if(msg) return $('#ng-nome').focus();
+    db.generos.push({id:++db.seq.genero, nome}); salvarDb(); $('#ng-nome').value = '';
+    aviso('positivo','Sucesso',`Gênero “${nome}” adicionado.`); atualizar();
+  });
+  $('#ng-nome').addEventListener('input', () => { $('#ng-nome-erro').hidden = true; $('#ng-nome').setAttribute('aria-invalid','false'); });
+  $('#g-linhas').addEventListener('click', async e => {
+    const r = e.target.closest('[data-renomear]'); if(r){ editId = Number(r.dataset.renomear); atualizar('#eg-' + editId); return; }
+    if(e.target.closest('[data-cancelar]')){ const id = editId; editId = null; atualizar(`[data-renomear="${id}"]`); return; }
+    const x = e.target.closest('[data-excluir]'); if(!x) return;
+    const g = genero(x.dataset.excluir), n = qtdGenero(g.id);
+    if(n){
+      await dialogo({titulo:'Não é possível excluir', texto:`O gênero <strong>${esc(g.nome)}</strong> tem ${plural(n,'filme vinculado','filmes vinculados')}. Troque o gênero desses filmes antes de excluí-lo.`,
+        botoes:[{rotulo:'Ver os filmes', href:`#/admin/filmes?g=${g.id}`, valor:'ver'},{rotulo:'Entendi', classe:'btn--contorno', valor:false}]});
+      return;
+    }
+    if(!(await confirmarExclusao('gênero', g.nome, 'e deixará de aparecer nos filtros. '))) return;
+    db.generos = db.generos.filter(y => y.id !== g.id); salvarDb(); aviso('positivo','Sucesso',`Gênero “${g.nome}” excluído.`); atualizar();
+  });
+  $('#g-linhas').addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target.closest('.edicao'); if(!f) return;
+    const id = Number(f.dataset.id), inp = $('#eg-' + id), er = $('#eg-' + id + '-erro'), nome = inp.value.trim();
+    let msg = ''; if(!nome) msg = 'O nome não pode ficar vazio.'; else if(existe(nome, id)) msg = 'Já existe um gênero com esse nome.';
+    er.hidden = !msg; er.textContent = msg; inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if(msg) return inp.focus();
+    genero(id).nome = nome; editId = null; salvarDb(); aviso('positivo','Sucesso',`Gênero renomeado para “${nome}”.`); atualizar(`[data-renomear="${id}"]`);
+  });
+  atualizar();
+}
+
+/* ---------- Classificações (RF18, RN06, RN07) ---------- */
+function telaClassificacoes(_, __, adm){
+  titulo('Classificações · administração');
+  let editId = null;
+  paginaAdmin('classificacoes', adm, `
+    ${migalhasAdmin([['','Classificações']])}
+    <div class="adm-titulo"><div><h1>Classificações</h1><p class="mudo" style="max-width:64ch">Cada filme tem exatamente uma classificação indicativa. Uma classificação com filmes vinculados não pode ser excluída.</p></div></div>
+    <form id="form-classif" novalidate class="cartao" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;align-items:start;padding:20px;border-radius:0 0 0 32px">
+      <div class="campo"><label class="campo__rotulo" for="nc-nome">Nova classificação</label><input class="controle" id="nc-nome" placeholder="Ex.: 18 anos" maxlength="40" aria-describedby="nc-nome-erro"><span class="campo__erro" id="nc-nome-erro" hidden></span></div>
+      <div class="campo"><label class="campo__rotulo" for="nc-desc">Descrição</label><input class="controle" id="nc-desc" maxlength="120" placeholder="Ex.: Não recomendado para menores de 18 anos"></div>
+      <button class="btn" type="submit" style="margin-top:26px">Adicionar classificação</button>
+    </form>
+    <p role="status" id="c-resumo" style="font-weight:600"></p>
+    <ul class="lista-cartoes" id="c-lista"></ul>`);
+  const existe = (nome, ignorar) => db.classificacoes.some(c => c.id !== ignorar && norm(c.nome) === norm(nome));
+  const atualizar = (focar) => {
+    const max = Math.max(1, ...db.classificacoes.map(c => qtdClassif(c.id)));
+    $('#c-resumo').textContent = plural(db.classificacoes.length,'classificação cadastrada','classificações cadastradas');
+    $('#c-lista').innerHTML = db.classificacoes.map(c => { const n = qtdClassif(c.id);
+      if(editId === c.id) return `<li><form class="edicao pilha" data-id="${c.id}" novalidate style="gap:14px"><span class="t-label mudo">Editando</span>
+        <div class="campo"><label class="campo__rotulo" for="ec-${c.id}">Nome</label><input class="controle" id="ec-${c.id}" value="${esc(c.nome)}" maxlength="40" aria-describedby="ec-${c.id}-erro"><span class="campo__erro" id="ec-${c.id}-erro" hidden></span></div>
+        <div class="campo"><label class="campo__rotulo" for="ecd-${c.id}">Descrição</label><input class="controle" id="ecd-${c.id}" value="${esc(c.descricao || '')}" maxlength="120"></div>
+        <span style="display:flex;gap:8px"><button class="acao" type="submit">Salvar</button><button class="acao" type="button" data-cancelar>Cancelar</button></span></form></li>`;
+      return `<li><div style="display:flex;align-items:flex-start;gap:14px">${selo(c,'g')}<span class="pilha" style="gap:4px"><span class="t-subheading">${esc(c.nome)}</span><span class="t-small mudo">${esc(c.descricao || 'Sem descrição')}</span></span></div>
+        <span class="medidor" style="margin-top:auto"><span class="medidor__barra" aria-hidden="true"><span style="width:${n/max*100}%"></span></span>${plural(n,'filme','filmes')}</span>
+        <span class="acoes" style="justify-content:flex-start;padding-top:14px;border-top:1px solid var(--line)"><button type="button" class="acao" data-editar="${c.id}">Editar<span class="sr-only"> ${esc(c.nome)}</span></button><button type="button" class="acao acao--excluir" data-excluir="${c.id}">Excluir<span class="sr-only"> ${esc(c.nome)}</span></button></span></li>`; }).join('');
+    if(focar){ const el = $(focar); if(el){ el.focus(); if(el.select) el.select(); } }
+  };
+  $('#form-classif').addEventListener('submit', e => {
+    e.preventDefault(); const nome = $('#nc-nome').value.trim(), desc = $('#nc-desc').value.trim(), er = $('#nc-nome-erro');
+    let msg = ''; if(!nome) msg = 'Digite o nome da classificação.'; else if(existe(nome)) msg = 'Já existe uma classificação com esse nome.';
+    er.hidden = !msg; er.textContent = msg; $('#nc-nome').setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if(msg) return $('#nc-nome').focus();
+    db.classificacoes.push({id:++db.seq.classificacao, nome, descricao:desc}); salvarDb();
+    $('#nc-nome').value = ''; $('#nc-desc').value = '';
+    aviso('positivo','Sucesso',`Classificação “${nome}” adicionada.`); atualizar();
+  });
+  $('#c-lista').addEventListener('click', async e => {
+    const ed = e.target.closest('[data-editar]'); if(ed){ editId = Number(ed.dataset.editar); atualizar('#ec-' + editId); return; }
+    if(e.target.closest('[data-cancelar]')){ const id = editId; editId = null; atualizar(`[data-editar="${id}"]`); return; }
+    const x = e.target.closest('[data-excluir]'); if(!x) return;
+    const c = classif(x.dataset.excluir), n = qtdClassif(c.id);
+    if(n){
+      await dialogo({titulo:'Não é possível excluir', texto:`A classificação <strong>${esc(c.nome)}</strong> tem ${plural(n,'filme vinculado','filmes vinculados')}. Troque a classificação desses filmes antes de excluí-la.`,
+        botoes:[{rotulo:'Ver os filmes', href:`#/admin/filmes?c=${c.id}`, valor:'ver'},{rotulo:'Entendi', classe:'btn--contorno', valor:false}]});
+      return;
+    }
+    if(!(await confirmarExclusao('classificação', c.nome, 'e deixará de aparecer nos filtros. '))) return;
+    db.classificacoes = db.classificacoes.filter(y => y.id !== c.id); salvarDb(); aviso('positivo','Sucesso',`Classificação “${c.nome}” excluída.`); atualizar();
+  });
+  $('#c-lista').addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target.closest('.edicao'); if(!f) return;
+    const id = Number(f.dataset.id), inp = $('#ec-' + id), er = $('#ec-' + id + '-erro'), nome = inp.value.trim();
+    let msg = ''; if(!nome) msg = 'O nome não pode ficar vazio.'; else if(existe(nome, id)) msg = 'Já existe uma classificação com esse nome.';
+    er.hidden = !msg; er.textContent = msg; inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if(msg) return inp.focus();
+    const c = classif(id); c.nome = nome; c.descricao = $('#ecd-' + id).value.trim(); editId = null; salvarDb();
+    aviso('positivo','Sucesso',`Classificação “${nome}” atualizada.`); atualizar(`[data-editar="${id}"]`);
+  });
+  atualizar();
+}
+
+/* ---------- Início ---------- */
+$('[data-pular]').addEventListener('click', e => { e.preventDefault(); const m = $('#conteudo'); if(m){ m.focus(); m.scrollIntoView(); } });
+window.addEventListener('hashchange', render);
+window.addEventListener('storage', e => { if(e.key === CHAVE_DB){ carregarDb(); } });
+carregarDb();
+render();
+</script>
+</body>
+</html>

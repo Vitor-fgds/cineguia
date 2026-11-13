@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw:*)",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(npm ci:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx vitest:*)",
+      "Bash(node scripts/:*)",
+      "Bash(docker compose:*)",
+      "Bash(docker build:*)",
+      "Bash(curl -s:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(grep:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./docs/originais/**)",
+      "Bash(git push:*)",
+      "Bash(git merge:*)",
+      "Bash(git switch main:*)",
+      "Bash(git switch railway:*)",
+      "Bash(bash scripts/publicar.sh:*)",
+      "Bash(docker compose down -v:*)",
+      "Bash(railway:*)"
+    ]
+  }
+}

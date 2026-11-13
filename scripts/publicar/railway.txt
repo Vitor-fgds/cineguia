@@ -1,0 +1,12 @@
+# Caminhos copiados da dev para a railway (adaptada à Railway: sem docker-compose; configuração no painel).
+# "origem" ou "origem destino". Revise na Fase 12.
+backend
+frontend
+Dockerfile
+.dockerignore
+.gitignore
+.gitattributes
+docs/BANCO_DE_DADOS.md
+docs/banco
+docs/design
+deploy/railway/README.md README.md

@@ -1,0 +1,14 @@
+# Caminhos copiados da dev para a main (só o necessário para rodar com Docker).
+# "origem" ou "origem destino". Revise na Fase 12.
+backend
+frontend
+Dockerfile
+.dockerignore
+docker-compose.yml
+.env.example
+.gitignore
+.gitattributes
+docs/BANCO_DE_DADOS.md
+docs/banco
+docs/design
+docs/produto/README.md README.md
