@@ -1,0 +1,15 @@
+# Valores fictícios só para os testes. O banco real vem do Testcontainers (@ServiceConnection),
+# que substitui a URL abaixo.
+spring:
+  datasource:
+    url: jdbc:postgresql://substituido-pelo-testcontainers/cineguia
+    username: teste
+    password: teste
+
+cineguia:
+  seed-demo: true   # os testes de catálogo usam os 10 filmes de demonstração
+  jwt-secret: dGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtdGVzdGU=
+  admin:
+    nome: Administrador de Teste
+    email: admin@teste.local
+    senha: senha-de-teste-123

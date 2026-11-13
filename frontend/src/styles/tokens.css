@@ -1,0 +1,39 @@
+/* Tailwind v4 só com os tokens da marca DJVI. Sem "preflight": o reset do Tailwind mudaria
+   links, listas e botões e a tela deixaria de ser idêntica ao protótipo. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-*: initial;
+  --color-surface: #f3f5f4;
+  --color-surface-raised: #ffffff;
+  --color-ink: #11242f;
+  --color-ink-muted: #52616b;
+  --color-line: #dde2e0;
+  --color-accent: #e3a21a;
+  --color-ambar-suave: #fbf1dc;
+  --color-petroleo: #2c5566;
+  --color-petroleo-escuro: #1c3a49;
+  --color-salvia: #c9d6d3;
+  --color-positive: #1d6b47;
+  --color-negative: #a62e1f;
+
+  --font-display: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", system-ui, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --shadow-*: initial;
+}
+
+/* O `container` do Tailwind (max-width por breakpoint) vence o `.container` do protótipo
+   (1200 px fixos), pois a camada utilities é mais forte que components. Este utilitário o substitui. */
+@utility container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
