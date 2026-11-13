@@ -86,6 +86,23 @@ public class Filme {
 		this.classificacao = classificacao;
 	}
 
+	/** Troca todos os dados editáveis. Renova {@code atualizadoEm} mesmo se nada mudou. */
+	public void atualizar(String titulo, String sinopse, String imagemUrl, String linkStreaming,
+			String plataforma, short anoLancamento, Short duracaoMin, Classificacao classificacao,
+			Set<Genero> novosGeneros) {
+		this.titulo = titulo;
+		this.sinopse = sinopse;
+		this.imagemUrl = imagemUrl;
+		this.linkStreaming = linkStreaming;
+		this.plataforma = plataforma;
+		this.anoLancamento = anoLancamento;
+		this.duracaoMin = duracaoMin;
+		this.classificacao = classificacao;
+		this.generos.clear();
+		this.generos.addAll(novosGeneros);
+		this.atualizadoEm = OffsetDateTime.now();
+	}
+
 	public Integer getId() {
 		return id;
 	}

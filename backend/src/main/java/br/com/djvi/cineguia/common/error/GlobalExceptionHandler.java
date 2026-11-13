@@ -66,6 +66,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	public ProblemDetail requisicaoInvalida(RequisicaoInvalidaException ex) {
 		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 		problema.setTitle("Requisição inválida");
+		if (!ex.getErros().isEmpty()) {
+			problema.setProperty("errors", ex.getErros());
+		}
 		return problema;
 	}
 
@@ -83,6 +86,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		if (!ex.getErros().isEmpty()) {
 			problema.setProperty("errors", ex.getErros());
 		}
+		return problema;
+	}
+
+	@ExceptionHandler(EmUsoException.class)
+	public ProblemDetail emUso(EmUsoException ex) {
+		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+		problema.setTitle("Conflito");
+		problema.setProperty("qtdFilmes", ex.getQtdFilmes());
 		return problema;
 	}
 
