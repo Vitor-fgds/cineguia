@@ -99,7 +99,7 @@ sobe e `curl localhost:47080/actuator/health` responde `{"status":"UP"}`.
 
 ---
 
-## [ ] Fase 3 — Segurança · `fase/03-seguranca`
+## [x] Fase 3 — Segurança · `fase/03-seguranca`
 
 ```
 Fase 3. Use a skill spring-api-padroes (seção Segurança). Consulte o Context7 para Spring Security 7: csrf.spa(), resource server com JWT HS256 e BearerTokenResolver lendo cookie.

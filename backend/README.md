@@ -5,7 +5,8 @@
 # CineGuia · backend
 
 API em Spring Boot que atende o catálogo de filmes. Nesta fase ela já sobe, conversa com o
-PostgreSQL e responde `/actuator/health`. Os endpoints do catálogo chegam nas próximas fases.
+PostgreSQL, responde `/actuator/health` e tem login de administrador por cookie. Os endpoints
+do catálogo chegam nas próximas fases.
 
 ![Java 25](https://img.shields.io/badge/Java-25-11242f?style=flat-square&labelColor=e3a21a)
 ![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-11242f?style=flat-square&labelColor=e3a21a)
@@ -52,9 +53,18 @@ O Maven não precisa estar instalado: o projeto traz o Maven wrapper (`mvnw`).
    Você deve ver `{"status":"UP"}`. Na primeira subida o Flyway cria as tabelas e carrega
    6 classificações e 12 gêneros.
 
-> [!NOTE]
-> No perfil `dev` toda a API fica aberta, sem login. A Fase 3 troca isso por login com cookie.
-> Fora do `dev`, só `/actuator/health` responde.
+## Entrar como administrador
+
+Na primeira subida a API cria o administrador com `ADMIN_NOME`, `ADMIN_EMAIL` e `ADMIN_SENHA`
+(a senha fica só como hash BCrypt). Para testar o login pelo Swagger:
+
+1. Abra `http://localhost:47080/swagger-ui.html` (só existe com `SPRINGDOC_ENABLED=true`, o padrão do `dev`).
+2. Rode `GET /api/auth/me`: deve dar **401**.
+3. Rode `POST /api/auth/login` com o e-mail e a senha do `.env`: deve dar **200** e gravar o cookie `CG_SESSAO`.
+4. Rode `GET /api/auth/me` de novo: agora **200**.
+
+A sessão dura 30 minutos e o token nunca aparece no corpo da resposta. Depois de 5 senhas
+erradas no mesmo minuto, o login responde **429**.
 
 ## Testar
 
@@ -90,7 +100,8 @@ src/main/java/br/com/djvi/cineguia/
   config/                      propriedades do bloco "cineguia" do application.yml
   classificacao/ genero/       entidade + repository de cada tabela
   admin/ filme/ avaliacao/
-  security/                    segurança provisória (a Fase 3 substitui)
+  security/                    JWT em cookie, CSRF, CSP, CORS, limite de tentativas
+  auth/                        login, logout e /api/auth/me
   common/error/                GlobalExceptionHandler: erros em ProblemDetail, em português
 src/main/resources/
   application*.yml             configuração base e perfis dev e prod
