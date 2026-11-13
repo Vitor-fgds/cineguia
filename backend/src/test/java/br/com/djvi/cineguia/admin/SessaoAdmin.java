@@ -45,6 +45,13 @@ public final class SessaoAdmin {
 		return comCorpo(MockMvcRequestBuilders.post(url), json);
 	}
 
+	/** Envio multipart (capa) com sessão e CSRF. */
+	public org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder upload(String url, String campo, String nome, byte[] bytes) {
+		return MockMvcRequestBuilders.multipart(url)
+				.file(new org.springframework.mock.web.MockMultipartFile(campo, nome, "image/jpeg", bytes))
+				.cookie(sessao, csrf).header("X-XSRF-TOKEN", csrf.getValue());
+	}
+
 	public MockHttpServletRequestBuilder put(String url, String json) {
 		return comCorpo(MockMvcRequestBuilders.put(url), json);
 	}
