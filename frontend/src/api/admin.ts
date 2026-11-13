@@ -66,3 +66,14 @@ export function useExcluirClassificacao() {
   const invalidar = useInvalidar()
   return useMutation({ mutationFn: (id: number) => api.delete(`/api/admin/classificacoes/${id}`), onSuccess: invalidar })
 }
+
+/** Envia a capa (multipart) e devolve o endereço `/uploads/<uuid>.<ext>` para o campo da capa. */
+export function useEnviarCapa() {
+  return useMutation({
+    mutationFn: (arquivo: File) => {
+      const corpo = new FormData()
+      corpo.append('arquivo', arquivo)
+      return api.post<{ url: string }>('/api/admin/capas', corpo)
+    },
+  })
+}

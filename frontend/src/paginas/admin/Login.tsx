@@ -61,7 +61,7 @@ export default function Login() {
     <div className="login">
       <section className="login__marca escuro" aria-label="CineGuia administração">
         <div aria-hidden="true" style={{ position: 'absolute', right: -140, bottom: -140, width: 480, height: 480, borderRadius: '50%', border: '44px solid #1c3a49' }} />
-        <div aria-hidden="true" style={{ position: 'absolute', right: 120, bottom: 150, width: 56, height: 56, background: '#e3a21a' }} />
+        <div aria-hidden="true" style={{ position: 'absolute', right: 'clamp(2rem,5vw,4rem)', top: 'clamp(2rem,5vw,4rem)', width: 40, height: 40, background: '#e3a21a' }} />
         <div style={{ position: 'relative' }}><Marca para="/" rotulo="Voltar ao CineGuia" /></div>
         <div className="pilha" style={{ position: 'relative', gap: 16, maxWidth: 460 }}>
           <span className="t-label mudo">Área do administrador</span>

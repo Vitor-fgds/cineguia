@@ -24,7 +24,8 @@ export default function Filme() {
 
   if (!valido || (filme.error instanceof ErroApi && filme.error.status === 404)) return <NaoEncontrada mensagem={SEM_FILME} />
   if (filme.isError) return <div className="container secao"><ErroConsulta aoTentar={() => { void filme.refetch() }} /></div>
-  if (!f) return <div className="container"><Carregando texto="Carregando filme…" /></div>
+  // Espera também os parecidos: a seção entrando depois empurraria o rodapé (CLS).
+  if (!f || relacionados.isPending) return <div className="container" style={{ minHeight: '100svh' }}><Carregando texto="Carregando filme…" /></div>
 
   const link = urlSegura(f.linkStreaming) ?? '#'
   const dominio = dominioDe(f.linkStreaming)
@@ -43,7 +44,7 @@ export default function Filme() {
           <div className="detalhe__grade">
             <div className="detalhe__capa">
               <span className="sr-only">Capa do filme {f.titulo}</span>
-              <Capa id={f.id} titulo={f.titulo} imagemUrl={f.imagemUrl} />
+              <Capa id={f.id} titulo={f.titulo} imagemUrl={f.imagemUrl} prioritaria />
             </div>
             <div className="detalhe__dados">
               <div className="pilha" style={{ gap: 14 }}>
