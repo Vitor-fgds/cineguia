@@ -1,7 +1,9 @@
 package br.com.djvi.cineguia.filme;
 
+import br.com.djvi.cineguia.avaliacao.AvaliacaoRepository;
 import br.com.djvi.cineguia.classificacao.Classificacao;
 import br.com.djvi.cineguia.classificacao.ClassificacaoRepository;
+import br.com.djvi.cineguia.common.dto.Pagina;
 import br.com.djvi.cineguia.common.error.ConflitoException;
 import br.com.djvi.cineguia.common.error.RecursoNaoEncontradoException;
 import br.com.djvi.cineguia.common.error.RequisicaoInvalidaException;
@@ -11,6 +13,7 @@ import br.com.djvi.cineguia.filme.dto.FilmeRequest;
 import br.com.djvi.cineguia.filme.dto.FilmeResumo;
 import br.com.djvi.cineguia.genero.Genero;
 import br.com.djvi.cineguia.genero.GeneroRepository;
+import java.math.BigDecimal;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +21,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,32 +37,32 @@ public class FilmeService {
 	private final FilmeRepository filmes;
 	private final GeneroRepository generos;
 	private final ClassificacaoRepository classificacoes;
+	private final AvaliacaoRepository avaliacoes;
 
 	public FilmeService(FilmeRepository filmes, GeneroRepository generos,
-			ClassificacaoRepository classificacoes) {
+			ClassificacaoRepository classificacoes, AvaliacaoRepository avaliacoes) {
+		this.avaliacoes = avaliacoes;
 		this.filmes = filmes;
 		this.generos = generos;
 		this.classificacoes = classificacoes;
 	}
 
-	/** Um filtro por vez (a Fase 6 combina). Busca em branco equivale a nenhum filtro. */
-	public List<FilmeResumo> listar(String q, Integer genero, Integer classificacao) {
-		var termo = q == null ? "" : q.strip();
-		int filtros = (termo.isEmpty() ? 0 : 1) + (genero != null ? 1 : 0) + (classificacao != null ? 1 : 0);
-		if (filtros > 1) {
-			throw new RequisicaoInvalidaException("Use apenas um filtro por vez: busca, gênero ou classificação.");
-		}
-		List<Filme> encontrados;
-		if (!termo.isEmpty()) {
-			encontrados = filmes.buscarPorTitulo("%" + escaparCuringas(termo) + "%");
-		} else if (genero != null) {
-			encontrados = filmes.listarPorGenero(genero);
-		} else if (classificacao != null) {
-			encontrados = filmes.listarPorClassificacao(classificacao);
-		} else {
-			encontrados = filmes.listarTodos();
-		}
-		return encontrados.stream().map(FilmeResumo::from).toList();
+	/** RF05, RF06, RF09: filtros combinados, ordem fixa (com desempate) e página. */
+	public Pagina<FilmeResumo> listar(String q, Integer genero, Integer classificacao, String ordem,
+			Pageable pageable) {
+		var pagina = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), ordenacao(ordem));
+		return Pagina.from(filmes.findAll(FilmeSpecs.catalogo(q, genero, classificacao), pagina), FilmeResumo::from);
+	}
+
+	private static Sort ordenacao(String ordem) {
+		var porTitulo = Sort.Order.asc("titulo").ignoreCase();
+		var porId = Sort.Order.asc("id");
+		return switch (ordem == null || ordem.isBlank() ? "titulo" : ordem.strip()) {
+			case "titulo" -> Sort.by(porTitulo, porId);
+			case "ano" -> Sort.by(Sort.Order.desc("anoLancamento"), porTitulo, porId);
+			case "nota" -> Sort.by(Sort.Order.desc("nota").nullsLast(), porTitulo, porId);
+			default -> throw new RequisicaoInvalidaException("O parâmetro 'ordem' é inválido.");
+		};
 	}
 
 	public FilmeDetalhe detalhar(Integer id) {
@@ -74,13 +80,13 @@ public class FilmeService {
 	}
 
 	/** Dados do formulário de edição (RF15). */
-	public FilmeFormulario formulario(Integer id) {
-		return FilmeFormulario.from(buscar(id));
+	public FilmeFormulario formulario(Integer id, Integer adminId) {
+		return FilmeFormulario.from(buscar(id), avaliacoes.notaDe(id, adminId).orElse(null));
 	}
 
 	/** RF13. Valida RN05 e as referências (RN02) antes de gravar. */
 	@Transactional
-	public FilmeFormulario criar(FilmeRequest req) {
+	public FilmeFormulario criar(FilmeRequest req, Integer adminId) {
 		short ano = req.anoLancamento().shortValue();
 		exigirTituloLivre(req.titulo(), ano, 0);
 		var classificacao = classificacaoDe(req);
@@ -90,12 +96,12 @@ public class FilmeService {
 				classificacao);
 		filme.atualizar(req.titulo(), req.sinopse(), req.imagemUrl(), req.linkStreaming(), req.plataforma(),
 				ano, duracaoDe(req), classificacao, generosDoFilme);
-		return FilmeFormulario.from(gravar(filme, req.titulo(), ano));
+		return formularioAvaliado(gravar(filme, req.titulo(), ano), req.nota(), adminId);
 	}
 
 	/** RF15. O próprio filme não conta como duplicado. */
 	@Transactional
-	public FilmeFormulario atualizar(Integer id, FilmeRequest req) {
+	public FilmeFormulario atualizar(Integer id, FilmeRequest req, Integer adminId) {
 		var filme = buscar(id);
 		short ano = req.anoLancamento().shortValue();
 		exigirTituloLivre(req.titulo(), ano, id);
@@ -104,7 +110,7 @@ public class FilmeService {
 
 		filme.atualizar(req.titulo(), req.sinopse(), req.imagemUrl(), req.linkStreaming(), req.plataforma(),
 				ano, duracaoDe(req), classificacao, generosDoFilme);
-		return FilmeFormulario.from(gravar(filme, req.titulo(), ano));
+		return formularioAvaliado(gravar(filme, req.titulo(), ano), req.nota(), adminId);
 	}
 
 	/** RF16. A confirmação (RN07) é do cliente. */
@@ -112,6 +118,16 @@ public class FilmeService {
 	public void excluir(Integer id) {
 		filmes.delete(buscar(id));
 		filmes.flush();
+	}
+
+	/** RF20: nota informada vira (ou troca) a avaliação deste administrador; vazia retira a dele. */
+	private FilmeFormulario formularioAvaliado(Filme filme, BigDecimal nota, Integer adminId) {
+		if (nota == null) {
+			avaliacoes.remover(filme.getId(), adminId);
+		} else {
+			avaliacoes.gravar(filme.getId(), adminId, nota);
+		}
+		return formulario(filme.getId(), adminId);
 	}
 
 	private Filme gravar(Filme filme, String titulo, short ano) {
@@ -160,10 +176,5 @@ public class FilmeService {
 	private Filme buscar(Integer id) {
 		return filmes.findComDetalhesById(id)
 				.orElseThrow(() -> new RecursoNaoEncontradoException("Filme não encontrado."));
-	}
-
-	/** O usuário digita texto, não padrão: {@code \}, {@code %} e {@code _} valem por eles mesmos. */
-	private static String escaparCuringas(String termo) {
-		return termo.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
 }
