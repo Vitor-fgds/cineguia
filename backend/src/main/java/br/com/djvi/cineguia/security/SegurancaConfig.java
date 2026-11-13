@@ -35,8 +35,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SegurancaConfig {
 
 	private static final String CSP = "default-src 'self'; img-src 'self' https: data:; "
-			+ "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-			+ "font-src https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'; "
+			+ "style-src 'self' 'unsafe-inline'; "
+			+ "font-src 'self'; script-src 'self'; frame-ancestors 'none'; "
 			+ "base-uri 'self'; form-action 'self'";
 
 	@Bean

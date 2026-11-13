@@ -5,6 +5,12 @@ import { BrowserRouter } from 'react-router'
 import App from './App'
 import { ErroApi } from './api/cliente'
 import { Avisos } from './componentes/Avisos'
+// Fontes da identidade DJVI servidas pelo próprio app (sem pedir nada ao Google), só o alfabeto latino.
+import '@fontsource/jost/latin-500.css'
+import '@fontsource/hanken-grotesk/latin-400.css'
+import '@fontsource/hanken-grotesk/latin-600.css'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-mono/latin-500.css'
 import './styles/tokens.css'
 import './styles/componentes.css'
 
