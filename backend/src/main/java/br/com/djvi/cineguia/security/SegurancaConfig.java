@@ -18,6 +18,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
@@ -37,7 +38,7 @@ public class SegurancaConfig {
 
 	@Bean
 	SecurityFilterChain filtros(HttpSecurity http, RespostaProblemaSeguranca problemas,
-			UrlBasedCorsConfigurationSource cors) throws Exception {
+			UrlBasedCorsConfigurationSource cors, TokenService tokens, CookieSessao cookies) throws Exception {
 		return http
 				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.formLogin(AbstractHttpConfigurer::disable)
@@ -62,6 +63,8 @@ public class SegurancaConfig {
 						.authenticationEntryPoint(problemas)
 						.accessDeniedHandler(problemas)
 						.jwt(Customizer.withDefaults()))
+				// RN09: depois da autenticação pelo JWT, renova o cookie de quem está usando a sessão.
+				.addFilterAfter(new RenovacaoSessaoFilter(tokens, cookies), BearerTokenAuthenticationFilter.class)
 				.exceptionHandling(e -> e
 						.authenticationEntryPoint(problemas)
 						.accessDeniedHandler(problemas))

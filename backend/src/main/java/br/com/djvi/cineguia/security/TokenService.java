@@ -15,6 +15,9 @@ public class TokenService {
 
 	public static final Duration VALIDADE = Duration.ofMinutes(30);
 
+	/** RN09: o cookie só é reemitido quando o token já tem mais de 5 min (evita um token novo por requisição). */
+	public static final Duration RENOVAR_APOS = Duration.ofMinutes(5);
+
 	private final JwtEncoder encoder;
 
 	public TokenService(JwtEncoder encoder) {
