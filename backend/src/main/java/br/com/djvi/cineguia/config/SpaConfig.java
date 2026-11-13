@@ -1,6 +1,7 @@
 package br.com.djvi.cineguia.config;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.context.annotation.Configuration;
@@ -19,11 +20,21 @@ import org.springframework.web.servlet.resource.PathResourceResolver;
 @Configuration
 public class SpaConfig implements WebMvcConfigurer {
 
+	private final CineguiaProperties props;
+
+	public SpaConfig(CineguiaProperties props) {
+		this.props = props;
+	}
+
 	private static final List<String> PREFIXOS_DO_SERVIDOR =
 			List.of("api/", "uploads/", "actuator/", "v3/", "swagger-ui");
 
 	@Override
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
+		// Capas enviadas (RF19): nome é um UUID que nunca muda de conteúdo, então o cache pode ser longo.
+		registry.addResourceHandler("/uploads/**")
+				.addResourceLocations(pastaDeUploads())
+				.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic().immutable());
 		// Arquivos de /assets têm hash no nome (Vite): podem ficar em cache por um ano.
 		registry.addResourceHandler("/assets/**")
 				.addResourceLocations("classpath:/static/assets/")
@@ -47,6 +58,12 @@ public class SpaConfig implements WebMvcConfigurer {
 						return null;
 					}
 				});
+	}
+
+	/** Termina em "/" mesmo que a pasta ainda não exista (Volume da Railway cobre /data no início). */
+	private String pastaDeUploads() {
+		String uri = Path.of(props.uploadDir()).toAbsolutePath().normalize().toUri().toString();
+		return uri.endsWith("/") ? uri : uri + "/";
 	}
 
 	private static boolean ehRotaDoReact(String caminho) {

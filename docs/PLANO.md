@@ -268,7 +268,7 @@ forte, cadastro, HTTPS (cadeado) e sessão que expira após 30 min parada.
 
 ---
 
-## [ ] Fase 13 — Incremento final · `fase/13-incremento-final`
+## [x] Fase 13 — Incremento final · `fase/13-incremento-final`
 
 ```
 Fase 13. Itens restantes de docs/REQUISITOS.md: RF19 (upload), RNF04, RNF07 e testes do frontend. Skills spring-api-padroes, djvi-identidade, react-padroes, vercel-react-best-practices, web-design-guidelines.

@@ -20,6 +20,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -32,8 +35,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SegurancaConfig {
 
 	private static final String CSP = "default-src 'self'; img-src 'self' https: data:; "
-			+ "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-			+ "font-src https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'; "
+			+ "style-src 'self' 'unsafe-inline'; "
+			+ "font-src 'self'; script-src 'self'; frame-ancestors 'none'; "
 			+ "base-uri 'self'; form-action 'self'";
 
 	@Bean
@@ -66,12 +69,23 @@ public class SegurancaConfig {
 						.authenticationEntryPoint(problemas)
 						.accessDeniedHandler(problemas)
 						.jwt(Customizer.withDefaults()))
+				// O resource server isenta de CSRF toda requisição em que o resolvedor acha um token, e aqui o
+				// token vem do cookie: sem esta segunda verificação, um POST só com o cookie passaria.
+				.addFilterBefore(csrfObrigatorio(problemas), BearerTokenAuthenticationFilter.class)
 				// RN09: depois da autenticação pelo JWT, renova o cookie de quem está usando a sessão.
 				.addFilterAfter(new RenovacaoSessaoFilter(tokens, cookies), BearerTokenAuthenticationFilter.class)
 				.exceptionHandling(e -> e
 						.authenticationEntryPoint(problemas)
 						.accessDeniedHandler(problemas))
 				.build();
+	}
+
+	/** Exige o header X-XSRF-TOKEN igual ao cookie XSRF-TOKEN em todo método que altera dados. */
+	private static CsrfFilter csrfObrigatorio(RespostaProblemaSeguranca problemas) {
+		var filtro = new CsrfFilter(CookieCsrfTokenRepository.withHttpOnlyFalse());
+		filtro.setRequestHandler(new CsrfTokenRequestAttributeHandler());
+		filtro.setAccessDeniedHandler(problemas);
+		return filtro;
 	}
 
 	/** O JWT vem do cookie CG_SESSAO. No login o cookie velho é ignorado, para não atrapalhar. */
