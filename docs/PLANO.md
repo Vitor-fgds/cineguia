@@ -155,7 +155,7 @@ Testes: combinações de filtros, ordenação por nota, página além do fim, up
 
 ---
 
-## [ ] Fase 7 — Revisão do backend · `fase/07-revisao-backend`
+## [x] Fase 7 — Revisão do backend · `fase/07-revisao-backend`
 
 Rode em sessões separadas e peça correção só do que for real:
 
