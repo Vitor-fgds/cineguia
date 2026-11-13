@@ -225,7 +225,7 @@ duplicar, excluir com confirmação, criar e excluir gênero vazio, tentar exclu
 
 ---
 
-## [ ] Fase 11 — Aplicação completa em Docker · `fase/11-docker`
+## [x] Fase 11 — Aplicação completa em Docker · `fase/11-docker`
 
 Objetivo: qualquer computador com **apenas Docker e Git** roda o sistema: dois containers,
 banco e aplicação.
