@@ -1,0 +1,50 @@
+# Configuração base. Segredos e endereços vêm de variáveis de ambiente, sem valor padrão:
+# se faltar uma, a aplicação não sobe. No perfil dev, o .env da raiz é lido (application-dev.yml).
+spring:
+  application:
+    name: cineguia
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # o Flyway é dono do schema; o Hibernate só confere
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+
+server:
+  port: ${PORT:47080}   # a Railway define PORT
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: false   # sem "groups" no JSON; o healthcheck só precisa de status
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}
+
+cineguia:
+  jwt-secret: ${JWT_SECRET}
+  admin:
+    nome: ${ADMIN_NOME}
+    email: ${ADMIN_EMAIL}
+    senha: ${ADMIN_SENHA}
+  seed-demo: ${CINEGUIA_SEED_DEMO:false}
+  cookie-secure: ${COOKIE_SECURE:true}
+  cors-origins: ${APP_CORS_ORIGINS:}
+  upload-dir: ${UPLOAD_DIR:/data/uploads}

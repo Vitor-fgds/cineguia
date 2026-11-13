@@ -1,0 +1,7 @@
+# Perfil prod: Docker e Railway. Swagger fica desligado (padrão do application.yml)
+# e os erros nunca devolvem detalhes internos.
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
