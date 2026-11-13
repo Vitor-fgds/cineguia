@@ -7,6 +7,7 @@ spring:
     password: teste
 
 cineguia:
+  upload-dir: ${java.io.tmpdir}/cineguia-testes-uploads
   seed-demo: true   # os testes de catálogo usam os 10 filmes de demonstração
   jwt-secret: dGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtdGVzdGUtdGVzdGU=
   admin:

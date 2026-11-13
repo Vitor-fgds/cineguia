@@ -12,6 +12,7 @@ mantém os filmes, os gêneros e as classificações.
 ![React 19](https://img.shields.io/badge/React-19-11242f?style=flat-square)
 ![Vite](https://img.shields.io/badge/Vite-TypeScript-11242f?style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-2%20containers-e3a21a?style=flat-square)
+![Railway](https://img.shields.io/badge/Railway-branch%20railway-e3a21a?style=flat-square)
 
 ## Sumário
 
@@ -131,8 +132,8 @@ Roteiro de 2 minutos:
 2. Filtre por gênero e por classificação; mude a ordenação.
 3. Abra um filme, leia a sinopse e clique em **Assistir agora** (abre o streaming).
 4. Entre como administrador.
-5. Em **Cadastrar filme**, preencha título, ano, sinopse, capa (URL), ao menos um gênero,
-   uma classificação e o link; salve.
+5. Em **Cadastrar filme**, preencha título, ano, sinopse, ao menos um gênero, uma classificação
+   e o link. Para a capa, envie uma imagem (até 2 MB) ou cole uma URL `https://`. Salve.
 6. Em **Filmes**, ache o que você criou e clique em **Excluir**. Confirme no diálogo.
 
 A sessão do administrador termina após 30 minutos sem uso.
@@ -274,7 +275,8 @@ O navegador precisa do cookie `XSRF-TOKEN`. Recarregue a página (F5), apague os
 <summary>Uma capa não aparece</summary>
 
 As capas de demonstração vêm dentro da aplicação. Se você cadastrou uma capa por URL, ela
-precisa começar com `https://` e o site de origem precisa estar no ar.
+precisa começar com `https://` e o site de origem precisa estar no ar. Capas enviadas pelo painel
+ficam no volume `uploads`: o comando `docker compose down -v` apaga esse volume junto com o banco.
 </details>
 
 ## Créditos
@@ -284,3 +286,6 @@ Web**: Dayvid, João Marcos, Vitor e Isabella.
 
 Capas e dados de referência: This product uses the TMDB API but is not endorsed or certified
 by TMDB.
+
+Quem vai mexer no código encontra guias em [`backend/README.md`](backend/README.md) e
+[`frontend/README.md`](frontend/README.md). Para publicar na Railway, use a branch `railway`.

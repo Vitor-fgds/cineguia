@@ -1,6 +1,10 @@
 # Configuração base. Segredos e endereços vêm de variáveis de ambiente, sem valor padrão:
 # se faltar uma, a aplicação não sobe. No perfil dev, o .env da raiz é lido (application-dev.yml).
 spring:
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   application:
     name: cineguia
   datasource:

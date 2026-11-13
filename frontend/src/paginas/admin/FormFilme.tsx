@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
-import { useForm, useWatch, type Control } from 'react-hook-form'
+import { useEffect, useRef, useState } from 'react'
+import { useForm, useWatch, type Control, type Resolver } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { useFilmeFormulario, useSalvarFilme } from '../../api/admin'
@@ -19,6 +19,7 @@ import { OpcoesClassificacao } from '../../componentes/Opcoes'
 import { ResumoErros, type ErroCampo } from '../../componentes/ResumoErros'
 import { Selecao } from '../../componentes/Selecao'
 import { Selo } from '../../componentes/Selo'
+import { ZonaEnvio } from '../../componentes/ZonaEnvio'
 import { Vazio } from '../../componentes/Vazio'
 import { useTitulo } from '../../hooks/useTitulo'
 import { fmtData } from '../../utils/formatar'
@@ -26,7 +27,9 @@ import { fmtData } from '../../utils/formatar'
 const ANO_MAX = new Date().getFullYear() + 1
 
 /** Espelha as regras do `FilmeRequest` do backend, com as mensagens do protótipo. Os campos são texto até o envio. */
-const esquema = z.object({
+type ModoCapa = 'arquivo' | 'url'
+
+const criarEsquema = (modo: ModoCapa) => z.object({
   titulo: z.string().trim().min(1, 'Informe o título do filme.').max(150, 'O título pode ter no máximo 150 caracteres.'),
   ano: z.string().trim().min(1, 'Informe o ano de lançamento.')
     .refine((v) => !v || (/^\d{4}$/.test(v) && Number(v) >= 1888 && Number(v) <= ANO_MAX), `Use um ano entre 1888 e ${ANO_MAX}.`),
@@ -37,7 +40,7 @@ const esquema = z.object({
     return !Number.isNaN(n) && n >= 0 && n <= 10
   }, 'A nota vai de 0 a 10, como 8,7.'),
   sinopse: z.string().trim().min(1, 'Escreva a sinopse.'),
-  imagem: z.string().trim().min(1, 'Informe a URL da imagem da capa.').max(500, 'A URL da capa pode ter no máximo 500 caracteres.')
+  imagem: z.string().trim().min(1, modo === 'arquivo' ? 'Envie a imagem da capa ou informe a URL.' : 'Informe a URL da imagem da capa.').max(500, 'A URL da capa pode ter no máximo 500 caracteres.')
     .regex(/^(https:\/\/\S+|\/(capas|uploads)\/(?!\S*\.\.)\S+)$/, 'A capa deve começar com https://, /capas/ ou /uploads/.'),
   generos: z.array(z.string()).min(1, 'Escolha ao menos um gênero.'),
   classif: z.string().min(1, 'Escolha uma classificação.'),
@@ -45,7 +48,7 @@ const esquema = z.object({
     .regex(/^https?:\/\/[^\s/]+\.\S+$/i, 'O link deve começar com http:// ou https://, como https://plataforma.com/filme.'),
   plataforma: z.string().trim().max(50, 'A plataforma pode ter no máximo 50 caracteres.'),
 })
-type Dados = z.infer<typeof esquema>
+type Dados = z.infer<ReturnType<typeof criarEsquema>>
 type Campos = keyof Dados
 
 /** Campo do formulário → id do elemento que recebe o foco pelo resumo de erros. */
@@ -106,11 +109,18 @@ function Formulario({ filme }: { filme?: FilmeFormulario }) {
   const { avisar } = useAvisos()
   const salvar = useSalvarFilme(filme?.id)
   const generos = useGeneros().data ?? []
-  const { register, handleSubmit, control, setError, formState: { errors, submitCount, isDirty, isSubmitSuccessful } } = useForm<Dados>({
-    resolver: zodResolver(esquema),
+  // Novo filme começa em "Enviar arquivo"; editar abre em "Informar URL", salvo capa já enviada.
+  const [modoCapa, setModoCapa] = useState<ModoCapa>(!filme || filme.imagemUrl.startsWith('/uploads/') ? 'arquivo' : 'url')
+  const modoRef = useRef(modoCapa)
+  useEffect(() => { modoRef.current = modoCapa }, [modoCapa])
+  const resolver: Resolver<Dados> = (valores, contexto, opcoes) => zodResolver(criarEsquema(modoRef.current))(valores, contexto, opcoes)
+  const { register, handleSubmit, control, setError, setValue, getValues, clearErrors, formState: { errors, submitCount, isDirty, isSubmitSuccessful } } = useForm<Dados>({
+    resolver,
     defaultValues: iniciais(filme),
     shouldFocusError: false, // o foco vai para o resumo de erros, como no protótipo
   })
+
+  const imagemAtual = useWatch({ control, name: 'imagem' }) ?? ''
 
   // Avisa antes de fechar a aba ou recarregar com alterações não salvas.
   const perderia = isDirty && !isSubmitSuccessful
@@ -123,11 +133,20 @@ function Formulario({ filme }: { filme?: FilmeFormulario }) {
 
   const resumo: ErroCampo[] = (Object.keys(IDS) as Campos[]).flatMap((campo) => {
     const mensagem = errors[campo]?.message
-    return typeof mensagem === 'string' ? [{ id: IDS[campo], mensagem }] : []
+    const id = campo === 'imagem' && modoCapa === 'arquivo' ? 'ff-arquivo' : IDS[campo]
+    return typeof mensagem === 'string' ? [{ id, mensagem }] : []
   })
   const erro = (campo: Campos) => {
     const m = errors[campo]?.message
     return typeof m === 'string' ? m : undefined
+  }
+
+  function trocarModo(modo: ModoCapa) {
+    if (modo === modoCapa) return
+    // Em "Enviar arquivo" só vale uma capa já enviada; uma URL digitada sai do campo.
+    if (modo === 'arquivo' && !getValues('imagem').startsWith('/uploads/')) setValue('imagem', '', { shouldDirty: true })
+    clearErrors('imagem')
+    setModoCapa(modo)
   }
 
   function enviar(d: Dados) {
@@ -177,8 +196,14 @@ function Formulario({ filme }: { filme?: FilmeFormulario }) {
           </fieldset>
           <fieldset className="bloco">
             <legend>Capa *</legend>
-            {/* Modo "Enviar arquivo" (segmentos + zona de envio) entra na Fase 13; por ora só a URL. */}
-            <Campo id="ff-url" rotulo="URL da imagem" type="url" placeholder="https://… ou /uploads/arquivo.jpg" erro={erro('imagem')} {...register('imagem')} />
+            <div className="segmentos" role="group" aria-label="Como informar a capa">
+              <button type="button" aria-pressed={modoCapa === 'arquivo'} onClick={() => trocarModo('arquivo')}>Enviar arquivo</button>
+              <button type="button" aria-pressed={modoCapa === 'url'} onClick={() => trocarModo('url')}>Informar URL</button>
+            </div>
+            {modoCapa === 'arquivo'
+              ? <ZonaEnvio enviada={imagemAtual.startsWith('/uploads/')} erroFormulario={erro('imagem')}
+                  aoEnviar={(url) => setValue('imagem', url, { shouldDirty: true, shouldValidate: true })} />
+              : <Campo id="ff-url" rotulo="URL da imagem" type="url" placeholder="https://… ou /uploads/arquivo.jpg" erro={erro('imagem')} {...register('imagem')} />}
           </fieldset>
           <fieldset className="bloco">
             <legend>Gênero e classificação</legend>
