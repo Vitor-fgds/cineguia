@@ -112,7 +112,7 @@ antes do login e 200 depois.
 
 ---
 
-## [ ] Fase 4 — API pública (executáveis) · `fase/04-api-publica`
+## [x] Fase 4 — API pública (executáveis) · `fase/04-api-publica`
 
 ```
 Fase 4. Use a skill spring-api-padroes. Implemente a API pública só com os itens Executável de docs/REQUISITOS.md: RF01–RF04, RF07, RF08.
@@ -126,6 +126,7 @@ Testes de integração: cada filtro, 404 de filme inexistente, busca sem acento 
 **Verifique**: `curl "localhost:47080/api/filmes?q=cidade"` devolve Cidade de Deus.
 
 ---
+
 
 ## [ ] Fase 5 — API administrativa (executáveis) · `fase/05-api-admin`
 

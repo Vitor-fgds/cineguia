@@ -6,6 +6,9 @@ spring:
       - optional:file:../.env[.properties]
       - optional:file:.env[.properties]
 
+cineguia:
+  seed-demo: ${CINEGUIA_SEED_DEMO:true}   # dev semeia os 10 filmes de demonstração por padrão
+
 logging:
   level:
     org.hibernate.SQL: DEBUG
