@@ -1,0 +1,17 @@
+# Perfil dev: rodando no seu computador.
+spring:
+  config:
+    # Lê o .env da raiz do projeto (rodando de backend/ ou da raiz). Não existe no Docker.
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties]
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:true}

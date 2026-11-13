@@ -82,7 +82,7 @@ Fase 1. Leia CLAUDE.md, docs/BANCO_DE_DADOS.md e docs/banco/. Use a skill railwa
 
 ---
 
-## [ ] Fase 2 — Esqueleto do backend · `fase/02-backend-base`
+## [x] Fase 2 — Esqueleto do backend · `fase/02-backend-base`
 
 ```
 Fase 2. Use as skills spring-api-padroes e readme-didatico. Consulte o Context7 para Spring Boot 4 (versão estável mais recente no start.spring.io), Flyway, springdoc e Testcontainers 2.
