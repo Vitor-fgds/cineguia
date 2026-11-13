@@ -18,11 +18,11 @@ public record FilmeResumo(
 				filme.getImagemUrl(), classificacaoDe(filme), generosDe(filme));
 	}
 
-	static Referencia classificacaoDe(Filme filme) {
+	public static Referencia classificacaoDe(Filme filme) {
 		return new Referencia(filme.getClassificacao().getId(), filme.getClassificacao().getNome());
 	}
 
-	static List<Referencia> generosDe(Filme filme) {
+	public static List<Referencia> generosDe(Filme filme) {
 		return filme.getGeneros().stream()
 				.map(g -> new Referencia(g.getId(), g.getNome()))
 				.sorted(Comparator.comparing(Referencia::nome, String.CASE_INSENSITIVE_ORDER))

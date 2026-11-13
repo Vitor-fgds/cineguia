@@ -23,4 +23,18 @@ public interface GeneroRepository extends JpaRepository<Genero, Integer> {
 			from Genero g
 			where g.id = :id""")
 	Optional<GeneroResponse> buscarComQtdFilmes(@Param("id") Integer id);
+
+	/** Mesma comparação do protótipo: sem maiúsculas e sem acentos. {@code ignorarId = 0} no cadastro. */
+	@Query("""
+			select count(g) > 0 from Genero g
+			where g.id <> :ignorarId
+			  and cast(function('f_unaccent', lower(g.nome)) as String)
+			      = cast(function('f_unaccent', lower(:nome)) as String)""")
+	boolean existeNome(@Param("nome") String nome, @Param("ignorarId") Integer ignorarId);
+
+	@Query("select count(f) from Filme f join f.generos g where g.id = :id")
+	long contarFilmes(@Param("id") Integer id);
+
+	@Query("select count(g) from Genero g where not exists (select 1 from Filme f join f.generos x where x = g)")
+	long contarSemFilme();
 }

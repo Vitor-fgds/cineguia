@@ -1,5 +1,6 @@
 package br.com.djvi.cineguia.filme;
 
+import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -53,4 +54,19 @@ public interface FilmeRepository extends JpaRepository<Filme, Integer> {
 
 	@EntityGraph(attributePaths = {"classificacao", "generos"})
 	Optional<Filme> findComDetalhesById(Integer id);
+
+	/** RN05: mesma regra do índice {@code uq_filme_titulo_ano}. {@code ignorarId = 0} no cadastro. */
+	@Query("""
+			select count(f) > 0 from Filme f
+			where f.anoLancamento = :ano
+			  and f.id <> :ignorarId
+			  and cast(function('f_unaccent', lower(f.titulo)) as String)
+			      = cast(function('f_unaccent', lower(:titulo)) as String)""")
+	boolean existeTituloAno(@Param("titulo") String titulo, @Param("ano") Short ano,
+			@Param("ignorarId") Integer ignorarId);
+
+	@EntityGraph(attributePaths = "classificacao")
+	List<Filme> findTop5ByOrderByCriadoEmDescIdDesc();
+
+	long countByCriadoEmGreaterThanEqual(OffsetDateTime inicio);
 }
