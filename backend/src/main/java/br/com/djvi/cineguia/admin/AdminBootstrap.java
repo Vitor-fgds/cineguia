@@ -22,6 +22,8 @@ public class AdminBootstrap implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(AdminBootstrap.class);
 	private static final int SENHA_MINIMA_EM_PROD = 10;
+	/** Senha de demonstração do protótipo e do SQL de demo: pública, nunca vale em produção. */
+	private static final String SENHA_DE_DEMONSTRACAO = "cineguia123";
 
 	private final AdministradorRepository administradores;
 	private final PasswordEncoder encoder;
@@ -45,6 +47,9 @@ public class AdminBootstrap implements ApplicationRunner {
 		if (ambiente.acceptsProfiles(Profiles.of("prod")) && dados.senha().length() < SENHA_MINIMA_EM_PROD) {
 			throw new IllegalStateException(
 					"ADMIN_SENHA precisa ter pelo menos %d caracteres em produção.".formatted(SENHA_MINIMA_EM_PROD));
+		}
+		if (ambiente.acceptsProfiles(Profiles.of("prod")) && SENHA_DE_DEMONSTRACAO.equals(dados.senha())) {
+			throw new IllegalStateException("ADMIN_SENHA não pode ser a senha de demonstração. Invente outra.");
 		}
 		var email = dados.email().strip();
 		administradores.save(new Administrador(dados.nome().strip(), email, encoder.encode(dados.senha())));
