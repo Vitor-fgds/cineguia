@@ -105,7 +105,7 @@ duplicado (RN05) → 409 com `errors.titulo`; gênero/classificação em uso (RN
 ## Configuração
 
 `application.yml` lê `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_*` **sem
-fallback**. `server.port=${PORT:8080}`, `server.forward-headers-strategy=framework`,
+fallback**. `server.port=${PORT:47080}` (portas em `CLAUDE.md`), `server.forward-headers-strategy=framework`,
 `server.compression.enabled=true`. Perfis: `dev` (log SQL, Swagger, seed), `prod` (Railway
 e Docker: sem Swagger, `COOKIE_SECURE`, HSTS).
 

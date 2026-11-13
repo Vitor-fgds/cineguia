@@ -29,7 +29,7 @@ for s in vercel-react-best-practices web-design-guidelines; do
   npx -y skills add vercel-labs/agent-skills --skill "$s" --agent claude-code >/dev/null 2>&1 && ok "$s" || aviso "não instalou $s"
 done
 
-echo "==> Playwright MCP: o Claude Code abre o navegador e confere as telas em 360–1440 px"
+echo "==> Playwright MCP: o Claude Code abre o navegador e confere as telas de 320 a 2560 px"
 claude mcp add playwright --scope project -- npx -y @playwright/mcp@latest >/dev/null 2>&1 && ok "playwright" || aviso "não instalou o Playwright MCP"
 
 echo

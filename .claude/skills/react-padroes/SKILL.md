@@ -60,9 +60,22 @@ com `React.lazy` (o visitante não baixa o código do painel).
 
 ## Responsividade
 
-Breakpoints do protótipo (560, 700, 860 px). Grade de filmes `auto-fill minmax(190px,1fr)`,
-2 colunas abaixo de 560 px. Filtros recolhíveis abaixo de 860 px. Tabelas do admin com
-`.tabela--cartoes` + `data-rotulo` em cada `td`. Sem largura fixa em px para containers.
+Regras completas e larguras de teste em `CLAUDE.md` → "Frontend responsivo" (320 a 2560 px+,
+retrato e paisagem, toque e teclado). No código:
+- Breakpoints do protótipo (560, 700, 860 px, `max-width`) + `max-height: 500px` só para
+  celular em paisagem. Grade de filmes `auto-fill minmax(190px,1fr)`, 2 colunas abaixo de
+  560 px (em 320 px a capa continua legível). Filtros recolhíveis abaixo de 860 px. Tabelas
+  do admin com `.tabela--cartoes` + `data-rotulo` em cada `td`.
+- Sem largura fixa em px para containers; `min-width: 0` em filhos de grid/flex com texto
+  longo; `overflow-wrap: anywhere` em títulos, e-mails e URLs.
+- Alvos de toque ≥ 44×44 px (`.chip`, `.acao` e `.marcar` sobem para 44 px); hover só em
+  `@media (hover: hover)`.
+- Viewport com `viewport-fit=cover`, sem bloquear zoom; `env(safe-area-inset-*)` no topo,
+  rodapé e menu; `dvh`/`svh` em vez de `100vh`; menu aberto e diálogos com rolagem interna.
+- Campos com fonte ≥ 16 px e `type`/`inputmode`/`autocomplete` certos (busca `search`,
+  e-mail `email`, ano e nota `inputmode="numeric"`/`decimal`, link `url`).
+- Imagens com `aspect-ratio: 2/3`, `max-width: 100%`, `loading="lazy"` e `sizes` coerente
+  com a grade.
 
 ## Segurança no cliente
 

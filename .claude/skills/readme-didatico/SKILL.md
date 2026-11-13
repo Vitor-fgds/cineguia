@@ -35,7 +35,7 @@ em 10 minutos, mesmo sem saber Java ou React.
 8. **Estrutura de pastas**: árvore comentada só com o que importa.
 9. Backend: tabela de endpoints. Frontend: tabela de telas e rotas.
 10. **Banco**: diagrama Mermaid (copiado de `docs/BANCO_DE_DADOS.md`) e link para os scripts.
-11. **Solução de problemas**: `<details>` com os erros prováveis (porta 5432/8080 ocupada,
+11. **Solução de problemas**: `<details>` com os erros prováveis (porta 47432/47080/47173 ocupada,
     Docker parado, `mvnw` com CRLF, Flyway checksum, 403 por CSRF, capa que não aparece,
     healthcheck da Railway falhando).
 12. **Créditos**: DJVI Sistemas Web (Dayvid, João Marcos, Vitor, Isabella); capas e dados de

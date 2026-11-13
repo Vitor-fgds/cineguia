@@ -41,7 +41,7 @@ WORKDIR /app
 COPY --from=back /app/target/*.jar app.jar
 USER app
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
-EXPOSE 8080
+EXPOSE 47080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ```
 
@@ -53,10 +53,13 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 
 ## docker-compose.yml (main)
 
-- `db`: `postgres:17-alpine`, `127.0.0.1:5432:5432`, volume `pgdata`, healthcheck
+- Portas: as da tabela "Portas locais" do `CLAUDE.md` (banco 47432, aplicação 47080). Nunca
+  publique 5432/8080 no computador, nem 55432.
+- `db`: `postgres:17-alpine`, `127.0.0.1:47432:5432`, volume `pgdata`, healthcheck
   `pg_isready -U $${POSTGRES_USER}`, credenciais do `.env`.
 - `app`: `build: .`, `depends_on: db: condition: service_healthy`, `env_file: .env`,
-  `DB_URL=jdbc:postgresql://db:5432/${POSTGRES_DB}`, `127.0.0.1:8080:8080`, volume
+  `DB_URL=jdbc:postgresql://db:5432/${POSTGRES_DB}` (5432 é a porta interna da rede do
+  Docker), `127.0.0.1:47080:47080`, volume
   `uploads:/data/uploads`, healthcheck em `/actuator/health`, `restart: unless-stopped`.
 - `docker compose up -d --build` sobe os dois. `docker compose up -d db` sobe só o banco (dev).
 
@@ -89,7 +92,7 @@ Variáveis do serviço da aplicação (aba Variables), usando referências ao se
 Pegadinhas:
 - `DATABASE_URL` da Railway vem no formato `postgresql://user:senha@host/db`, que o JDBC não
   aceita. Por isso montamos `DB_URL` com as variáveis `PG*`.
-- A Railway define `PORT`; o Spring usa `server.port=${PORT:8080}`.
+- A Railway define `PORT`; o Spring usa `server.port=${PORT:47080}` (47080 só fora da Railway).
 - HTTPS termina no proxy da Railway: `server.forward-headers-strategy=framework` para o
   Spring saber que a requisição é segura (cookies `Secure`, HSTS).
 - O healthcheck só passa depois do Flyway: use timeout de 300 s em Settings → Deploy.

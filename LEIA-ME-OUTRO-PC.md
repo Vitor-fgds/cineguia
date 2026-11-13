@@ -172,7 +172,7 @@ Dentro do `claude`, cole o prompt abaixo (é o da Fase 1 do `docs/PLANO.md`):
 
 ```text
 Fase 1. Leia CLAUDE.md, docs/BANCO_DE_DADOS.md e docs/banco/. Use a skill railway-deploy (só a parte do compose). Não crie o projeto Spring ainda.
-1. docker-compose.yml só com o serviço db: postgres:17-alpine, porta 127.0.0.1:5432, volume nomeado pgdata, healthcheck pg_isready, POSTGRES_DB/USER/PASSWORD vindos do .env.
+1. docker-compose.yml só com o serviço db: postgres:17-alpine, porta 127.0.0.1:47432:5432 (nunca 5432 nem 55432 no computador), volume nomeado pgdata, healthcheck pg_isready, POSTGRES_DB/USER/PASSWORD vindos do .env.
 2. Copie sem alterar: docs/banco/01_schema.sql → backend/src/main/resources/db/migration/V1__schema.sql; 02_dados_referencia.sql → V2__dados_referencia.sql; filmes-demo.json → backend/src/main/resources/seed/filmes-demo.json.
 3. Rode node scripts/verificar-links.mjs. Para cada link sem status 200, ache a página certa do filme no JustWatch Brasil e corrija filmes-demo.json e 03_demo.sql (docs/banco e a cópia em seed). Se não conseguir confirmar um link, me diga em vez de inventar.
 4. Suba o banco e aplique 01, 02 e 03 num banco de estudo, como em docs/BANCO_DE_DADOS.md, para provar os scripts. Apague o banco de estudo no fim.
@@ -231,10 +231,13 @@ O Docker Desktop está fechado. Abra o aplicativo, espere o ícone ficar estáve
 </details>
 
 <details>
-<summary>Porta 5432 ocupada</summary>
+<summary>Porta 47432, 47080 ou 47173 ocupada</summary>
 
-Outro PostgreSQL (ou o banco do outro projeto, `locadora-de-filmes`) usa a porta. Rode
-`docker ps` e pare o contêiner com `docker stop <nome>`, ou encerre o serviço local do PostgreSQL.
+O CineGuia usa portas fora do padrão (tabela "Portas locais" no `CLAUDE.md`) justamente para
+não brigar com outro PostgreSQL ou projeto. Se mesmo assim uma delas estiver em uso, veja
+quem é com `netstat -ano | findstr :47432` (PowerShell) ou `docker ps`, e pare o processo ou
+contêiner. Se o Windows recusar a porta (`An attempt was made to access a socket...`), confira
+as faixas reservadas com `netsh interface ipv4 show excludedportrange protocol=tcp`.
 </details>
 
 <details>

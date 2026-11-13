@@ -94,10 +94,13 @@ Erros dizem o que fazer ("Use um ano entre 1888 e 2027."). Copie os textos do pr
 
 ## Checklist antes de concluir uma tela
 
-- [ ] Abri a tela do protótipo e a do React lado a lado em 390 px e 1440 px: mesma estrutura,
+- [ ] Abri a tela do protótipo e a do React lado a lado em 390 px e 1440 px (protótipo em
+      `npx -y serve docs/prototipo -l 47050`): mesma estrutura,
       cores, fontes, espaçamentos, formas decorativas e textos.
 - [ ] Nenhuma cor/fonte fora dos tokens (`grep -rnE "#[0-9a-fA-F]{3,6}" frontend/src` só em
       `styles/` e na paleta das capas).
 - [ ] Sem sombra, gradiente, emoji ou ícone de biblioteca.
 - [ ] Foco visível, `aria-*` iguais aos do protótipo, contraste AA.
-- [ ] Sem rolagem horizontal de 320 a 1920 px.
+- [ ] Sem rolagem horizontal de 320 a 2560 px, em retrato e paisagem (larguras do `CLAUDE.md`).
+- [ ] Alvos de toque ≥ 44 px (única divergência permitida do protótipo) e hover só com
+      `@media (hover: hover)`.

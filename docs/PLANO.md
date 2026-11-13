@@ -72,13 +72,13 @@ claude                              # na raiz do repositório
 
 ```
 Fase 1. Leia CLAUDE.md, docs/BANCO_DE_DADOS.md e docs/banco/. Use a skill railway-deploy (só a parte do compose). Não crie o projeto Spring ainda.
-1. docker-compose.yml só com o serviço db: postgres:17-alpine, porta 127.0.0.1:5432, volume nomeado pgdata, healthcheck pg_isready, POSTGRES_DB/USER/PASSWORD vindos do .env.
+1. docker-compose.yml só com o serviço db: postgres:17-alpine, porta 127.0.0.1:47432:5432 (nunca 5432 nem 55432 no computador), volume nomeado pgdata, healthcheck pg_isready, POSTGRES_DB/USER/PASSWORD vindos do .env.
 2. Copie sem alterar: docs/banco/01_schema.sql → backend/src/main/resources/db/migration/V1__schema.sql; 02_dados_referencia.sql → V2__dados_referencia.sql; filmes-demo.json → backend/src/main/resources/seed/filmes-demo.json.
 3. Rode node scripts/verificar-links.mjs. Para cada link sem status 200, ache a página certa do filme no JustWatch Brasil e corrija filmes-demo.json e 03_demo.sql (docs/banco e a cópia em seed). Se não conseguir confirmar um link, me diga em vez de inventar.
 4. Suba o banco e aplique 01, 02 e 03 num banco de estudo, como em docs/BANCO_DE_DADOS.md, para provar os scripts. Apague o banco de estudo no fim.
 ```
 
-**Verifique**: `docker compose up -d db` e `docker compose ps` (db *healthy*).
+**Verifique**: `docker compose up -d db` e `docker compose ps` (db *healthy*, porta `127.0.0.1:47432->5432`).
 
 ---
 
@@ -95,7 +95,7 @@ Crie backend/ com Maven wrapper, Java 25, groupId br.com.djvi, artifactId cinegu
 ```
 
 **Verifique**: `./mvnw -q verify` passa; `./mvnw -q spring-boot:run -Dspring-boot.run.profiles=dev`
-sobe e `curl localhost:8080/actuator/health` responde `{"status":"UP"}`.
+sobe e `curl localhost:47080/actuator/health` responde `{"status":"UP"}`.
 
 ---
 
@@ -123,7 +123,7 @@ Fase 4. Use a skill spring-api-padroes. Implemente a API pública só com os ite
 Testes de integração: cada filtro, 404 de filme inexistente, busca sem acento ("compadecida", "acao" não deve quebrar).
 ```
 
-**Verifique**: `curl "localhost:8080/api/filmes?q=cidade"` devolve Cidade de Deus.
+**Verifique**: `curl "localhost:47080/api/filmes?q=cidade"` devolve Cidade de Deus.
 
 ---
 
@@ -174,8 +174,8 @@ Use o agente code-simplifier nos pacotes filme e security; não mude comportamen
 
 ```
 Fase 8. Use as skills djvi-identidade, react-padroes e frontend-design (esta só pela técnica: a direção visual já é o protótipo; não proponha outra).
-Crie frontend/ com Vite + React 19 + TypeScript strict, React Router, TanStack Query, react-hook-form + zod, Tailwind v4 (plugin do Vite) e ESLint. Proxy do Vite: /api e /uploads → http://localhost:8080.
-1. Porte tokens e CSS do protótipo para styles/tokens.css e styles/componentes.css, como diz a djvi-identidade. Fontes, favicon e logos conforme a skill.
+Crie frontend/ com Vite + React 19 + TypeScript strict, React Router, TanStack Query, react-hook-form + zod, Tailwind v4 (plugin do Vite) e ESLint. Vite com server.port 47173 e preview.port 47174, ambos com strictPort: true; proxy /api e /uploads → http://localhost:47080. index.html com o viewport do CLAUDE.md (viewport-fit=cover, sem bloquear zoom).
+1. Porte tokens e CSS do protótipo para styles/tokens.css e styles/componentes.css, como diz a djvi-identidade. Fontes, favicon e logos conforme a skill. Aplique já as regras de "Frontend responsivo" do CLAUDE.md que valem para todo o site: alvos de toque de 44 px, hover só em (hover: hover), safe-area, dvh.
 2. utils/formatar.ts e utils/capas.ts portados do protótipo.
 3. Componentes base listados na react-padroes, com os mesmos nomes de classe do protótipo.
 4. api/cliente.ts (CSRF, ProblemDetail, 401) e api/auth.ts com useSessao.
@@ -185,8 +185,9 @@ Crie frontend/ com Vite + React 19 + TypeScript strict, React Router, TanStack Q
 
 **Verifique**: `npm run dev` e abra `/componentes-dev` ao lado do protótipo
 (`docs/prototipo/cineguia-prototipo.html` no navegador). Botões, campos, chips, selos,
-capas e avisos devem ser idênticos. DevTools (`F12` → modo dispositivo) em 360, 768,
-1024 e 1440 px: nada cortado, nenhuma rolagem horizontal.
+capas e avisos devem ser idênticos. DevTools (`F12` → modo dispositivo) em 320, 390,
+844×390 (paisagem), 768, 1024, 1440 e 2560 px: nada cortado, nenhuma rolagem horizontal,
+botões e chips com 44 px de altura no mínimo.
 
 ---
 
@@ -200,7 +201,7 @@ Implemente as 6 telas públicas idênticas ao protótipo, lendo só o trecho de 
 - Detalhe: "Assistir agora" (nova aba; mostra plataforma ou domínio), ficha técnica, "Filmes parecidos".
 - Gênero: faixa âmbar, troca rápida de gênero, ordenação.
 - Sobre: igual ao protótipo + linha de crédito do TMDB (skill readme-didatico, Créditos) em t-small mudo.
-No fim, sirva o protótipo (npx -y serve docs/prototipo -l 5050) e use o Playwright MCP para comparar cada tela do React com a do protótipo em 390 e 1440 px. Corrija as diferenças.
+No fim, sirva o protótipo (npx -y serve docs/prototipo -l 47050) e use o Playwright MCP para comparar cada tela do React com a do protótipo em 390 e 1440 px. Depois confira cada tela em todas as larguras de "Frontend responsivo" do CLAUDE.md (320 a 2560 px, celular em paisagem, zoom de 200%). Corrija as diferenças.
 ```
 
 ---
@@ -215,7 +216,7 @@ Implemente Login e as 5 telas do administrador idênticas ao protótipo: Painel,
 - Formulário: prévia do cartão ao vivo, resumo de erros com links, regras do cadastro na lateral, campo Nota (avaliação do admin logado). Capa: modo "Informar URL" funcionando; o modo "Enviar arquivo" entra na Fase 13 (deixe-o oculto até lá).
 - Exclusões com diálogo de confirmação (RN07); gênero/classificação em uso abre "Não é possível excluir" com "Ver os filmes" (RN06).
 - Tabelas viram cartões abaixo de 700 px.
-No fim, compare com o protótipo pelo Playwright MCP em 390 e 1440 px e rode a revisão web-design-guidelines nas 6 telas.
+No fim, compare com o protótipo pelo Playwright MCP em 390 e 1440 px, confira as larguras de "Frontend responsivo" do CLAUDE.md (formulário e diálogos também em 844×390) e rode a revisão web-design-guidelines nas 6 telas.
 ```
 
 **Verifique**: roteiro completo como administrador: entrar, cadastrar, editar, tentar
@@ -233,7 +234,7 @@ Fase 11. Use as skills railway-deploy e readme-didatico. Consulte o Context7 par
 1. Dockerfile multi-stage na raiz (modelo da skill), .dockerignore, fallback da SPA no Spring e Security liberando os arquivos estáticos com /api protegido. O modo dev com Vite continua igual.
 2. docker-compose.yml: mantenha o db e adicione o app (skill). "docker compose up -d --build" sobe os dois; "docker compose up -d db" continua subindo só o banco. Volume uploads em /data/uploads.
 3. docs/produto/README.md (vira o README da main): início rápido só com Docker e Git, Windows e Linux/macOS, login de demonstração, roteiro de uso, diagrama do banco, solução de problemas.
-Validação obrigatória: pare o ambiente dev (docker compose stop) e rode num projeto isolado com banco zerado: docker compose -p cineguia-teste up -d --build. Os dois containers ficam healthy; /actuator/health = UP; http://localhost:8080 abre o Início com os 10 filmes; login com ADMIN_*; cadastrar e excluir um filme; ./mvnw -q verify e npm run build passam. No fim: docker compose -p cineguia-teste down -v (só o projeto de teste). Liste o que eu devo testar à mão.
+Validação obrigatória: pare o ambiente dev (docker compose stop) e rode num projeto isolado com banco zerado: docker compose -p cineguia-teste up -d --build. Os dois containers ficam healthy; /actuator/health = UP; http://localhost:47080 abre o Início com os 10 filmes; login com ADMIN_*; cadastrar e excluir um filme; ./mvnw -q verify e npm run build passam. No fim: docker compose -p cineguia-teste down -v (só o projeto de teste). Liste o que eu devo testar à mão.
 ```
 
 **Verifique** num computador de colega, só com Docker: clone, `git switch dev`,
@@ -245,7 +246,7 @@ Validação obrigatória: pare o ambiente dev (docker compose stop) e rode num p
 
 ```
 Fase 12. Use as skills railway-deploy, readme-didatico e insecure-defaults. Confira na documentação atual da Railway (WebFetch em docs.railway.com) as variáveis do PostgreSQL e onde fica cada configuração no painel.
-1. Ajustes de produção válidos também para Docker: server.port=${PORT:8080}, forward-headers-strategy=framework, perfil prod (sem Swagger, HSTS, cookie Secure), compressão, cache longo para /assets/** e no-cache para index.html.
+1. Ajustes de produção válidos também para Docker: server.port=${PORT:47080}, forward-headers-strategy=framework, perfil prod (sem Swagger, HSTS, cookie Secure), compressão, cache longo para /assets/** e no-cache para index.html.
 2. Revise deploy/railway/README.md contra o código real (passo a passo no painel, variáveis, Volume, domínio, solução de problemas).
 3. Revise scripts/publicar/main.txt e scripts/publicar/railway.txt para os caminhos reais.
 4. Rode insecure-defaults nas configurações de prod.
@@ -271,8 +272,8 @@ forte, cadastro, HTTPS (cadeado) e sessão que expira após 30 min parada.
 ```
 Fase 13. Itens restantes de docs/REQUISITOS.md: RF19 (upload), RNF04, RNF07 e testes do frontend. Skills spring-api-padroes, djvi-identidade, react-padroes, vercel-react-best-practices, web-design-guidelines.
 1. Upload de capa (spring-api-padroes, seção Upload) e o modo "Enviar arquivo" do formulário igual ao protótipo: arrastar e soltar, prévia, JPG/PNG/WebP até 2 MB, mensagens de erro do protótipo.
-2. RNF04: meça Início, Catálogo e Detalhe com Lighthouse (npx -y lighthouse http://localhost:8080 --only-categories=performance, mobile e desktop) na imagem Docker; corrija até ficar abaixo de 3 s, ou registre o que impede.
-3. RNF07: docs/TESTES_NAVEGADORES.md com o roteiro manual (Chrome, Firefox, Edge, Safari) e rode as telas no Playwright com chromium, firefox e webkit.
+2. RNF04: meça Início, Catálogo e Detalhe com Lighthouse (npx -y lighthouse http://localhost:47080 --only-categories=performance, mobile e desktop) na imagem Docker; corrija até ficar abaixo de 3 s, ou registre o que impede.
+3. RNF07 + RNF03: docs/TESTES_NAVEGADORES.md com o roteiro manual (Chrome, Firefox, Edge, Safari; inclua um celular Android e um iPhone/iPad reais, se houver) e rode as telas no Playwright com chromium, firefox e webkit, usando também os perfis de dispositivo com toque (iPhone, Pixel, iPad, em retrato e paisagem). Nenhuma tela pode ter rolagem horizontal de 320 a 2560 px.
 4. Vitest + React Testing Library + msw (react-padroes, seção Testes).
 5. /security-review do diff da fase.
 ```
