@@ -4,6 +4,10 @@ import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,34 +18,12 @@ import org.springframework.data.repository.query.Param;
  * Consultas do catálogo público. A classificação vem junto (EntityGraph); os gêneros são
  * carregados em lote pelo {@code default_batch_fetch_size}, então a listagem não tem N+1.
  */
-public interface FilmeRepository extends JpaRepository<Filme, Integer> {
+public interface FilmeRepository extends JpaRepository<Filme, Integer>, JpaSpecificationExecutor<Filme> {
 
+	/** Catálogo paginado (RF05, RF09). A classificação vem junto; os gêneros, em lote. */
+	@Override
 	@EntityGraph(attributePaths = "classificacao")
-	@Query("select f from Filme f order by lower(f.titulo), f.id")
-	List<Filme> listarTodos();
-
-	/** {@code padrao} já vem com curingas e com {@code \}, {@code %} e {@code _} escapados. */
-	@EntityGraph(attributePaths = "classificacao")
-	@Query("""
-			select f from Filme f
-			where cast(function('f_unaccent', lower(f.titulo)) as String)
-			      like cast(function('f_unaccent', lower(:padrao)) as String) escape '\\'
-			order by lower(f.titulo), f.id""")
-	List<Filme> buscarPorTitulo(@Param("padrao") String padrao);
-
-	@EntityGraph(attributePaths = "classificacao")
-	@Query("""
-			select f from Filme f
-			where exists (select 1 from f.generos g where g.id = :generoId)
-			order by lower(f.titulo), f.id""")
-	List<Filme> listarPorGenero(@Param("generoId") Integer generoId);
-
-	@EntityGraph(attributePaths = "classificacao")
-	@Query("""
-			select f from Filme f
-			where f.classificacao.id = :classificacaoId
-			order by lower(f.titulo), f.id""")
-	List<Filme> listarPorClassificacao(@Param("classificacaoId") Integer classificacaoId);
+	Page<Filme> findAll(Specification<Filme> spec, Pageable pageable);
 
 	@EntityGraph(attributePaths = "classificacao")
 	@Query("""

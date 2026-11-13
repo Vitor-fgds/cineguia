@@ -7,6 +7,13 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+  data:
+    web:
+      pageable:
+        page-parameter: pagina
+        size-parameter: tamanho
+        default-page-size: 8   # RF09
+        max-page-size: 50
   jpa:
     open-in-view: false
     hibernate:
