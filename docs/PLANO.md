@@ -45,7 +45,7 @@ claude                              # na raiz do repositório
 
 ---
 
-## [ ] Fase 0 — Preparação (manual)
+## [x] Fase 0 — Preparação (manual)
 
 1. Instale: **JDK 25** (Eclipse Temurin), **Node 22 LTS (22.12 ou mais novo)**, **Docker Desktop**, **Git**,
    **GitHub CLI** (`gh`) e o **Claude Code** atualizado.
@@ -283,7 +283,7 @@ Depois do merge: publique `main` e `railway` de novo (comandos da Fase 12).
 
 ---
 
-## [ ] Fase 14 — Documentação e entrega · `fase/14-entrega`
+## [x] Fase 14 — Documentação e entrega · `fase/14-entrega`
 
 ```
 Fase 14. Use a skill readme-didatico. Revise e complete os cinco READMEs da tabela da skill. Confira cada comando contra o código atual (rode-os). Atualize docs/BANCO_DE_DADOS.md se o schema mudou e marque os checkboxes deste plano.
