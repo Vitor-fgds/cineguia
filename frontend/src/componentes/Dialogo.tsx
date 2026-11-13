@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router'
 
-export interface BotaoDialogo<V> { rotulo: string, classe?: string, valor: V }
+/** Com `para`, o botão é um link interno (ex.: "Ver os filmes") e também fecha o diálogo. */
+export interface BotaoDialogo<V> { rotulo: string, classe?: string, valor: V, para?: string }
 
 interface Props<V> {
   titulo: string
@@ -50,9 +52,12 @@ export function Dialogo<V>({ titulo, texto, botoes, aoEscolher }: Props<V>) {
         <h2 id={`${id}-t`}>{titulo}</h2>
         <p id={`${id}-d`}>{texto}</p>
         <div className="dialogo__acoes">
-          {botoes.map((b) => (
-            <button key={b.rotulo} type="button" className={`btn ${b.classe ?? ''}`.trim()} onClick={() => aoEscolher(b.valor)}>{b.rotulo}</button>
-          ))}
+          {botoes.map((b) => {
+            const classe = `btn ${b.classe ?? ''}`.trim()
+            return b.para
+              ? <Link key={b.rotulo} to={b.para} className={classe} onClick={() => aoEscolher(b.valor)}>{b.rotulo}</Link>
+              : <button key={b.rotulo} type="button" className={classe} onClick={() => aoEscolher(b.valor)}>{b.rotulo}</button>
+          })}
         </div>
       </div>
     </div>,
