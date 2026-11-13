@@ -27,6 +27,7 @@ server:
   forward-headers-strategy: framework
   compression:
     enabled: true
+    mime-types: text/html,text/css,text/plain,text/xml,application/javascript,application/json,application/problem+json,image/svg+xml
 
 management:
   endpoints:
@@ -55,3 +56,5 @@ cineguia:
   cookie-secure: ${COOKIE_SECURE:true}
   cors-origins: ${APP_CORS_ORIGINS:}
   upload-dir: ${UPLOAD_DIR:/data/uploads}
+  # Cabeçalho com o IP real do visitante atrás de proxy (Railway: X-Real-IP). Vazio = IP da conexão.
+  client-ip-header: ${CLIENT_IP_HEADER:}
