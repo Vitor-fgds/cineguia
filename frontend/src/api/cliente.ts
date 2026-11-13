@@ -6,6 +6,8 @@ export class ErroApi extends Error {
   readonly title: string
   readonly detail: string
   readonly errors: Record<string, string>
+  /** Filmes vinculados, no 409 de exclusão de gênero/classificação em uso. */
+  readonly qtdFilmes: number | undefined
 
   constructor(status: number, p: ProblemDetail = {}) {
     const detail = p.detail ?? 'Não foi possível concluir a operação. Tente de novo.'
@@ -15,6 +17,7 @@ export class ErroApi extends Error {
     this.title = p.title ?? 'Erro'
     this.detail = detail
     this.errors = p.errors ?? {}
+    this.qtdFilmes = p.qtdFilmes
   }
 }
 

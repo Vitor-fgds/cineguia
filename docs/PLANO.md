@@ -207,7 +207,7 @@ No fim, sirva o protótipo (npx -y serve docs/prototipo -l 47050) e use o Playwr
 
 ---
 
-## [ ] Fase 10 — Login e telas do administrador · `fase/10-telas-admin`
+## [x] Fase 10 — Login e telas do administrador · `fase/10-telas-admin`
 
 ```
 Fase 10. Use as skills djvi-identidade, react-padroes e web-design-guidelines.

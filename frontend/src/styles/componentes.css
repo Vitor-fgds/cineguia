@@ -248,7 +248,7 @@ textarea.controle{resize:vertical;min-height:110px}
 .aviso--negativo{border-color:var(--negative)}
 .aviso button{margin-left:auto;background:none;border:0;padding:0 0 0 8px;font:600 0.875rem/1.375rem var(--font-sans);color:#11242f;text-decoration:underline;cursor:pointer}
 #avisos{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:min(420px,calc(100vw - 32px))}
-.fundo-dialogo{position:fixed;inset:0;background:rgba(17,36,47,.6);display:grid;place-items:center;padding:16px;z-index:70}
+.fundo-dialogo{overscroll-behavior:contain;position:fixed;inset:0;background:rgba(17,36,47,.6);display:grid;place-items:center;padding:16px;z-index:70}
 .dialogo{background:#fff;color:#11242f;border:1px solid #11242f;width:100%;max-width:480px;padding:24px;display:flex;flex-direction:column;gap:16px}
 .dialogo h2{font:var(--text-heading)}
 .dialogo__acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
@@ -286,7 +286,7 @@ textarea.controle{resize:vertical;min-height:110px}
 .grade-atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
 .atalho-adm{display:flex;align-items:center;gap:16px;padding:20px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .12s ease-out}
 @media (hover:hover){.atalho-adm:hover{transform:translateY(-3px);color:var(--ink)}}
-.caixa-tabela{overflow-x:auto;background:#fff;border:1px solid var(--line)}
+.caixa-tabela{position:relative;overflow-x:auto;background:#fff;border:1px solid var(--line)}
 .tabela{width:100%;border-collapse:collapse}
 .tabela th{font:600 0.8125rem/1.125rem var(--font-sans);color:var(--ink-muted);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tabela td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -371,7 +371,7 @@ main{overflow-x:clip}
 
 /* Alturas: dvh em vez de vh; menu e diálogos rolam por dentro */
 .login{min-height:100dvh}
-.dialogo{max-height:calc(100dvh - 32px);overflow-y:auto}
+.dialogo{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
 @media (max-width:860px){
   .nav.aberto{max-height:calc(100dvh - 72px - env(safe-area-inset-top));overflow-y:auto}
 }
@@ -381,3 +381,6 @@ main{overflow-x:clip}
   .dialogo{padding:16px;gap:12px;max-height:calc(100dvh - 24px)}
 }
 }
+
+/* Toque: sem espera do toque duplo (zoom por pinça continua valendo). */
+a,button,summary,label,.controle,.chip,.acao{touch-action:manipulation}

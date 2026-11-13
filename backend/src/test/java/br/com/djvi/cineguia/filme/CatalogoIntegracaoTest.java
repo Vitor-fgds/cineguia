@@ -53,7 +53,7 @@ class CatalogoIntegracaoTest {
 				.andExpect(jsonPath("$.itens[0].classificacao.nome").value("Livre"))
 				.andExpect(jsonPath("$.itens[0].generos[*].nome").value(contains("Animação", "Aventura")))
 				.andExpect(jsonPath("$.itens[0].sinopse").doesNotExist())
-				.andExpect(jsonPath("$.itens[0].linkStreaming").doesNotExist());
+				.andExpect(jsonPath("$.itens[0].linkStreaming").isNotEmpty());
 	}
 
 	@Test

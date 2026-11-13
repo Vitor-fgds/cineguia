@@ -35,7 +35,7 @@ const DEMO: [string, number, string, Referencia, number | null][] = [
 ]
 const FILMES: FilmeResumo[] = DEMO.map(([titulo, ano, arquivo, classificacao, nota], i) => ({
   id: i + 1, titulo, anoLancamento: ano, imagemUrl: `/capas/${arquivo}.jpg`, classificacao,
-  generos: i % 2 ? [DRAMA] : [FICCAO, DRAMA], nota,
+  generos: i % 2 ? [DRAMA] : [FICCAO, DRAMA], nota, duracaoMin: null, linkStreaming: 'https://exemplo.com/filme',
 }))
 
 function Bloco({ titulo, children, escuro }: { titulo: string, children: ReactNode, escuro?: boolean }) {
