@@ -116,7 +116,7 @@ RAILWAY_RUN_UID=0
 4. Confira os cabeçalhos de produção:
 
 ```bash
-curl -sI https://SEU-ENDERECO.up.railway.app/ | grep -iE "strict-transport|cache-control"
+curl -s -D - -o /dev/null https://SEU-ENDERECO.up.railway.app/ | grep -iE "strict-transport|cache-control"
 ```
 
 Você deve ver `Strict-Transport-Security: max-age=31536000 ; includeSubDomains` e

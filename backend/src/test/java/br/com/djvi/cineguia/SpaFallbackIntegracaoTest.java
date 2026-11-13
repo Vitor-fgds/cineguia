@@ -2,6 +2,7 @@ package br.com.djvi.cineguia;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -51,6 +52,12 @@ class SpaFallbackIntegracaoTest {
 	void indexNuncaFicaEmCache(String rota) throws Exception {
 		mvc.perform(get(rota)).andExpect(status().isOk())
 				.andExpect(header().string("Cache-Control", containsString("no-cache")));
+	}
+
+	@Test
+	void headNoCatalogoEPublicoMasNaApiAdminNao() throws Exception {
+		mvc.perform(head("/")).andExpect(status().isOk());
+		mvc.perform(head("/api/admin/filmes")).andExpect(status().isUnauthorized());
 	}
 
 	@Test

@@ -59,6 +59,7 @@ public class SegurancaConfig {
 						.requestMatchers("/api/auth/me", "/api/admin/**").authenticated()
 						.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 						.requestMatchers(HttpMethod.GET, "/**").permitAll()
+						.requestMatchers(HttpMethod.HEAD, "/**").permitAll()
 						.anyRequest().denyAll())
 				.oauth2ResourceServer(o -> o
 						.bearerTokenResolver(resolvedorDeCookie())
