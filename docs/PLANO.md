@@ -143,7 +143,7 @@ veja o 409; tente excluir o gênero Drama e veja o 409 com a quantidade.
 
 ---
 
-## [ ] Fase 6 — API: incremento · `fase/06-api-incremento`
+## [x] Fase 6 — API: incremento · `fase/06-api-incremento`
 
 ```
 Fase 6. Use a skill spring-api-padroes. Implemente os itens Incremento do backend em docs/REQUISITOS.md: RF05, RF06, RF09, RF20 e RN09.
