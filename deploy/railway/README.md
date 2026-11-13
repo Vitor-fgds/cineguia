@@ -8,18 +8,27 @@ da `main`, sem o `docker-compose.yml`, porque na Railway o banco é o PostgreSQL
 por ela.
 
 > [!NOTE]
-> Guia conferido em 13/11/2026 contra docs.railway.com e o código da fase 12. A Railway muda
+> Guia conferido em 13/11/2026 contra docs.railway.com e o código da versão 1.0. A Railway muda
 > o painel com frequência: se um nome de menu estiver diferente, procure pelo mesmo termo.
 > Planos e preços: railway.com/pricing.
 
 ## Sumário
 
+- [Pré-requisitos](#pré-requisitos)
 - [Como fica na Railway](#como-fica-na-railway)
 - [Passo a passo](#passo-a-passo)
 - [Variáveis](#variáveis)
 - [Conferir o resultado](#conferir-o-resultado)
 - [Atualizar o site](#atualizar-o-site)
 - [Solução de problemas](#solução-de-problemas)
+
+## Pré-requisitos
+
+| O que | Para quê |
+|---|---|
+| Conta no GitHub | Entrar na Railway e dar acesso ao repositório |
+| Branch `railway` publicada no repositório | É a origem do deploy (veja [Atualizar o site](#atualizar-o-site)) |
+| Git Bash, Linux ou macOS | Gerar o `JWT_SECRET` com `openssl rand -base64 48` |
 
 ## Como fica na Railway
 
@@ -179,7 +188,7 @@ Volume da Railway.
 <details><summary>Capa enviada some depois de um deploy</summary>
 
 Falta o Volume em `/data` ou o `UPLOAD_DIR=/data/uploads`. Sem Volume, o disco do container é
-apagado a cada deploy. (O envio de capas chega na Fase 13.)
+apagado a cada deploy.
 </details>
 
 <details><summary>Build falha com "mvnw: not found" ou "^M"</summary>
@@ -198,3 +207,6 @@ não deveria acontecer. Recarregue com `Ctrl + Shift + R`. O `index.html` nunca 
 ---
 
 Um sistema da **DJVI Sistemas Web** · Dayvid, João Marcos, Vitor e Isabella.
+
+Capas e dados de referência: This product uses the TMDB API but is not endorsed or certified
+by TMDB.

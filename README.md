@@ -17,10 +17,12 @@ estrutura do banco, protótipo das telas e scripts. Ele vive na branch `dev`.
 
 - [O que vamos construir](#o-que-vamos-construir)
 - [Comece aqui](#comece-aqui)
+- [Rodar em desenvolvimento](#rodar-em-desenvolvimento)
 - [As branches](#as-branches)
 - [As fases](#as-fases)
 - [Skills do Claude Code](#skills-do-claude-code)
 - [Capas e links dos filmes](#capas-e-links-dos-filmes)
+- [Entrega da versão 1.0](#entrega-da-versão-10)
 - [Mapa das pastas](#mapa-das-pastas)
 
 ## O que vamos construir
@@ -56,6 +58,20 @@ flowchart LR
 
 > [!TIP]
 > No Windows, rode os scripts `.sh` no **Git Bash**, que vem com o Git.
+
+## Rodar em desenvolvimento
+
+Com o `.env` criado (`cp .env.example .env`, com `JWT_SECRET` preenchido):
+
+```bash
+docker compose up -d db                                                  # PostgreSQL em :47432
+cd backend && ./mvnw -q spring-boot:run -Dspring-boot.run.profiles=dev   # API em :47080
+cd frontend && npm ci && npm run dev                                     # site em :47173
+```
+
+Cada passo tem seu guia: [`backend/README.md`](backend/README.md) e
+[`frontend/README.md`](frontend/README.md). Para o sistema completo em Docker, veja
+`docs/produto/README.md` (é o README da branch `main`).
 
 ## As branches
 
@@ -126,10 +142,27 @@ TMDB_TOKEN="cole-o-token" node scripts/capas-tmdb.mjs
 
 Lista dos filmes, nomes dos arquivos e links: `docs/CAPAS_E_LINKS.md`.
 
+## Entrega da versão 1.0
+
+Com a fase 14 integrada na `dev`, você publica e marca a versão:
+
+```bash
+git switch dev && git pull
+bash scripts/publicar.sh main && bash scripts/publicar.sh railway
+git tag -a v1.0.0 main -m "CineGuia 1.0" && git push origin main railway --tags
+```
+
+Depois, teste num computador limpo seguindo só o README da `main` e confira o endereço da Railway.
+
 ## Mapa das pastas
 
 ```
 CLAUDE.md                 memória do projeto para o Claude Code
+backend/                  API Spring Boot (README próprio)
+frontend/                 site React + Vite (README próprio)
+Dockerfile                imagem da aplicação (frontend + backend)
+docker-compose.yml        banco + aplicação
+.env.example              modelo de configuração
 setup-skills.sh           instala plugins, skills e MCPs
 .claude/                  permissões e skills do projeto
 docs/
@@ -142,9 +175,12 @@ docs/
   design/                 logos e favicon (CineGuia e DJVI)
   originais/              plano do sistema (PDF) e planilha de requisitos
 deploy/railway/README.md  vira o README da branch railway
-scripts/                  publicar.sh, capas-tmdb.mjs, verificar-links.mjs
+scripts/                  publicar.sh (+ publicar/*.txt), capas-tmdb.mjs, verificar-links.mjs
 ```
 
 ---
 
 Um sistema da **DJVI Sistemas Web** · Dayvid, João Marcos, Vitor e Isabella.
+
+Capas e dados de referência: This product uses the TMDB API but is not endorsed or certified
+by TMDB.
