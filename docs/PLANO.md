@@ -171,7 +171,7 @@ Use o agente code-simplifier nos pacotes filme e security; não mude comportamen
 
 ---
 
-## [ ] Fase 8 — Fundação do frontend · `fase/08-front-base`
+## [x] Fase 8 — Fundação do frontend · `fase/08-front-base`
 
 ```
 Fase 8. Use as skills djvi-identidade, react-padroes e frontend-design (esta só pela técnica: a direção visual já é o protótipo; não proponha outra).
