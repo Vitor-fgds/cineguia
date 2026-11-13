@@ -69,6 +69,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return problema;
 	}
 
+	@ExceptionHandler(CredenciaisInvalidasException.class)
+	public ProblemDetail credenciaisInvalidas(CredenciaisInvalidasException ex) {
+		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+		problema.setTitle("Não autenticado");
+		return problema;
+	}
+
+	@ExceptionHandler(MuitasTentativasException.class)
+	public ResponseEntity<ProblemDetail> muitasTentativas(MuitasTentativasException ex) {
+		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+		problema.setTitle("Muitas tentativas");
+		return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+				.header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getSegundos()))
+				.body(problema);
+	}
+
 	/** Rede de proteção: o banco recusou (índice único, chave estrangeira) algo que o service não previu. */
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ProblemDetail integridade(DataIntegrityViolationException ex) {

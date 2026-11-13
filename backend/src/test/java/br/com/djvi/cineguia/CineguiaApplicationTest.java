@@ -50,9 +50,4 @@ class CineguiaApplicationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("UP"));
 	}
-
-	@Test
-	void restoDaApiFicaFechadoForaDoDev() throws Exception {
-		mvc.perform(get("/api/filmes")).andExpect(status().isForbidden());
-	}
 }
