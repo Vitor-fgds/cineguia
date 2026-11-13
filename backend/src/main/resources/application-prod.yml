@@ -1,0 +1,14 @@
+# Perfil prod: Docker e Railway. Swagger fica desligado (padrão do application.yml)
+# e os erros nunca devolvem detalhes internos.
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+# Swagger nunca é exposto em produção, mesmo que SPRINGDOC_ENABLED=true esteja nas variáveis.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

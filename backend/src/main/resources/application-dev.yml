@@ -1,0 +1,22 @@
+# Perfil dev: rodando no seu computador.
+spring:
+  config:
+    # Lê o .env da raiz do projeto (rodando de backend/ ou da raiz). Não existe no Docker.
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties]
+
+cineguia:
+  seed-demo: ${CINEGUIA_SEED_DEMO:true}   # dev semeia os 10 filmes de demonstração por padrão
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:true}
+    csrf:
+      enabled: true   # o Swagger lê o cookie XSRF-TOKEN e manda o header X-XSRF-TOKEN

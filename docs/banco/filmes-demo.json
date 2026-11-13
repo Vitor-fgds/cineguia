@@ -1,0 +1,159 @@
+[
+  {
+    "titulo": "Interestelar",
+    "sinopse": "Com a Terra perdendo a capacidade de produzir alimento, um ex-piloto deixa os dois filhos para comandar uma missão que atravessa um buraco de minhoca. O objetivo é encontrar um planeta onde a humanidade possa recomeçar, enquanto o tempo passa de forma diferente para quem ficou.",
+    "imagemUrl": "/capas/interestelar.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/interestelar",
+    "plataforma": null,
+    "anoLancamento": 2014,
+    "duracaoMin": 169,
+    "classificacao": "10 anos",
+    "generos": [
+      "Ficção científica",
+      "Aventura"
+    ],
+    "nota": 8.7,
+    "tmdbId": 157336
+  },
+  {
+    "titulo": "A Viagem de Chihiro",
+    "sinopse": "Durante uma mudança, uma menina entra por engano num mundo de espíritos e precisa trabalhar numa casa de banhos para salvar os pais e voltar para casa.",
+    "imagemUrl": "/capas/a-viagem-de-chihiro.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/a-viagem-de-chihiro",
+    "plataforma": null,
+    "anoLancamento": 2001,
+    "duracaoMin": 125,
+    "classificacao": "Livre",
+    "generos": [
+      "Animação",
+      "Aventura"
+    ],
+    "nota": 8.6,
+    "tmdbId": 129
+  },
+  {
+    "titulo": "Central do Brasil",
+    "sinopse": "Uma mulher que escreve cartas para quem não sabe escrever, na estação central do Rio, acaba acompanhando um menino que perdeu a mãe numa viagem pelo sertão em busca do pai dele.",
+    "imagemUrl": "/capas/central-do-brasil.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/central-do-brasil",
+    "plataforma": null,
+    "anoLancamento": 1998,
+    "duracaoMin": 113,
+    "classificacao": "12 anos",
+    "generos": [
+      "Drama"
+    ],
+    "nota": 8.0,
+    "tmdbId": 666
+  },
+  {
+    "titulo": "Cidade de Deus",
+    "sinopse": "Um jovem que sonha em ser fotógrafo acompanha, ao longo de duas décadas, o crescimento do crime organizado na comunidade onde cresceu, no Rio de Janeiro.",
+    "imagemUrl": "/capas/cidade-de-deus.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/cidade-de-deus",
+    "plataforma": null,
+    "anoLancamento": 2002,
+    "duracaoMin": 130,
+    "classificacao": "16 anos",
+    "generos": [
+      "Drama",
+      "Ação"
+    ],
+    "nota": 8.6,
+    "tmdbId": 598
+  },
+  {
+    "titulo": "O Auto da Compadecida",
+    "sinopse": "No sertão nordestino, os amigos João Grilo e Chicó vivem de pequenos golpes, até que as trapaças os levam a um julgamento bem diferente do que esperavam.",
+    "imagemUrl": "/capas/o-auto-da-compadecida.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/o-auto-da-compadecida",
+    "plataforma": null,
+    "anoLancamento": 2000,
+    "duracaoMin": 104,
+    "classificacao": "Livre",
+    "generos": [
+      "Comédia"
+    ],
+    "nota": 8.6,
+    "tmdbId": 40096
+  },
+  {
+    "titulo": "Parasita",
+    "sinopse": "Uma família sem dinheiro consegue, um por um, empregos na casa de uma família rica. Tudo parece dar certo até que um segredo guardado no porão muda o rumo da história.",
+    "imagemUrl": "/capas/parasita.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/parasita",
+    "plataforma": null,
+    "anoLancamento": 2019,
+    "duracaoMin": 132,
+    "classificacao": "16 anos",
+    "generos": [
+      "Suspense",
+      "Drama"
+    ],
+    "nota": 8.5,
+    "tmdbId": 496243
+  },
+  {
+    "titulo": "Divertida Mente",
+    "sinopse": "Dentro da cabeça de Riley, as emoções Alegria, Tristeza, Raiva, Medo e Nojinho tentam ajudar a menina a lidar com a mudança para uma nova cidade.",
+    "imagemUrl": "/capas/divertida-mente.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/divertida-mente",
+    "plataforma": null,
+    "anoLancamento": 2015,
+    "duracaoMin": 95,
+    "classificacao": "Livre",
+    "generos": [
+      "Animação",
+      "Comédia"
+    ],
+    "nota": 8.1,
+    "tmdbId": 150540
+  },
+  {
+    "titulo": "Casablanca",
+    "sinopse": "Durante a Segunda Guerra, o dono de um bar em Casablanca reencontra a mulher que amou, agora casada com um líder da resistência que precisa fugir.",
+    "imagemUrl": "/capas/casablanca.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/casablanca",
+    "plataforma": null,
+    "anoLancamento": 1942,
+    "duracaoMin": 102,
+    "classificacao": "Livre",
+    "generos": [
+      "Romance",
+      "Drama"
+    ],
+    "nota": 8.5,
+    "tmdbId": 289
+  },
+  {
+    "titulo": "Ainda Estou Aqui",
+    "sinopse": "No Rio de Janeiro dos anos 1970, a vida de uma família muda quando o pai, ex-deputado, é levado por agentes do regime militar, e a mãe passa a lutar pela verdade.",
+    "imagemUrl": "/capas/ainda-estou-aqui.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/ainda-estou-aqui",
+    "plataforma": null,
+    "anoLancamento": 2024,
+    "duracaoMin": 137,
+    "classificacao": "14 anos",
+    "generos": [
+      "Drama"
+    ],
+    "nota": 8.2,
+    "tmdbId": 1000837
+  },
+  {
+    "titulo": "O Iluminado",
+    "sinopse": "Um escritor aceita cuidar de um hotel isolado nas montanhas durante o inverno, com a esposa e o filho, e passa a ser tomado por forças que habitam o lugar.",
+    "imagemUrl": "/capas/o-iluminado.jpg",
+    "linkStreaming": "https://www.justwatch.com/br/filme/o-iluminado",
+    "plataforma": null,
+    "anoLancamento": 1980,
+    "duracaoMin": 146,
+    "classificacao": "16 anos",
+    "generos": [
+      "Terror",
+      "Suspense"
+    ],
+    "nota": 8.4,
+    "tmdbId": 694
+  }
+]
