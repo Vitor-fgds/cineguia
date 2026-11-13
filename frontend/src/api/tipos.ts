@@ -31,3 +31,21 @@ export interface ProblemDetail {
   detail?: string
   errors?: Record<string, string>
 }
+
+export interface Classificacao { id: number, nome: string, descricao: string | null, qtdFilmes: number }
+
+export interface FilmeDetalhe {
+  id: number
+  titulo: string
+  anoLancamento: number
+  imagemUrl: string | null
+  classificacao: Referencia
+  generos: Referencia[]
+  sinopse: string
+  duracaoMin: number | null
+  linkStreaming: string
+  plataforma: string | null
+  nota: number | null
+}
+
+export type Ordem = 'titulo' | 'ano' | 'nota'

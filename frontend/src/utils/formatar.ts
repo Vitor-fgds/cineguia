@@ -30,3 +30,19 @@ export function fmtData(iso: string): string {
 export function plural(n: number, um: string, varios: string): string {
   return n === 1 ? `1 ${um}` : `${n} ${varios}`
 }
+
+/** Opções de ordenação do catálogo (protótipo, linha 487). */
+export const ORDENS: ReadonlyArray<readonly [string, string]> = [
+  ['titulo', 'Título (A a Z)'],
+  ['ano', 'Ano de lançamento (mais recente)'],
+  ['nota', 'Nota (maior primeiro)'],
+]
+
+/** Domínio de um link, sem "www.": "https://www.netflix.com/x" → "netflix.com". */
+export function dominioDe(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+}

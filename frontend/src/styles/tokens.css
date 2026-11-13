@@ -29,3 +29,11 @@
 
   --shadow-*: initial;
 }
+
+/* O `container` do Tailwind (max-width por breakpoint) vence o `.container` do protótipo
+   (1200 px fixos), pois a camada utilities é mais forte que components. Este utilitário o substitui. */
+@utility container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}

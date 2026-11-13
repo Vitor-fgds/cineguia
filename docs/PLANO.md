@@ -192,7 +192,7 @@ botões e chips com 44 px de altura no mínimo.
 
 ---
 
-## [ ] Fase 9 — Telas públicas · `fase/09-telas-publicas`
+## [x] Fase 9 — Telas públicas · `fase/09-telas-publicas`
 
 ```
 Fase 9. Use as skills djvi-identidade, react-padroes e vercel-react-best-practices.

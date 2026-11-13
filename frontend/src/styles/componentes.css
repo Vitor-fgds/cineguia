@@ -338,6 +338,7 @@ textarea.controle{resize:vertical;min-height:110px}
 .pular{display:inline-flex;align-items:center;min-height:44px}
 .btn--sm{min-height:44px}
 .link-botao{display:inline-flex;align-items:center;min-height:44px}
+.link-botao[hidden]{display:none}
 .marca{min-height:44px}
 .resumo-erros a{display:inline-flex;align-items:center;min-height:44px}
 .chip,.acao{min-height:44px}
@@ -345,6 +346,7 @@ textarea.controle{resize:vertical;min-height:110px}
 .marcar input{margin:0}
 a.etiqueta{min-height:44px}
 .nav a:not(.btn){display:inline-flex;align-items:center;min-height:44px}
+.migalhas{align-items:center}
 .migalhas a{display:inline-flex;align-items:center;min-height:44px}
 .rodape nav a{display:inline-flex;align-items:center;min-height:44px}
 .aviso button{align-self:center;min-height:44px;min-width:44px;margin-block:-12px}
@@ -360,6 +362,12 @@ a.etiqueta{min-height:44px}
 .login__form{padding-right:max(var(--gutter),env(safe-area-inset-right));padding-bottom:calc(clamp(2rem,5vw,4rem) + env(safe-area-inset-bottom))}
 #avisos{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));max-width:min(420px,calc(100% - 32px))}
 .fundo-dialogo{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+
+/* O quadrado da faixa de gênero (posicionado para telas largas) cobriria o título em telas estreitas */
+@media (max-width:860px){.faixa-genero__quadrado{display:none}}
+
+/* Formas decorativas que sangram para fora da tela não geram rolagem horizontal (WCAG 1.4.10) */
+main{overflow-x:clip}
 
 /* Alturas: dvh em vez de vh; menu e diálogos rolam por dentro */
 .login{min-height:100dvh}
