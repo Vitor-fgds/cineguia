@@ -68,7 +68,7 @@ claude                              # na raiz do repositório
 
 ---
 
-## [ ] Fase 1 — Banco e Docker do banco · `fase/01-banco`
+## [x] Fase 1 — Banco e Docker do banco · `fase/01-banco`
 
 ```
 Fase 1. Leia CLAUDE.md, docs/BANCO_DE_DADOS.md e docs/banco/. Use a skill railway-deploy (só a parte do compose). Não crie o projeto Spring ainda.
