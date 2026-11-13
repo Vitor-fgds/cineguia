@@ -55,7 +55,7 @@ flowchart LR
    Depois, **Deploy** para aplicar.
 6. **Healthcheck**: **Settings → Healthcheck Path** = `/actuator/health`. O tempo limite
    padrão da Railway já é de 300 segundos, suficiente para as migrations do primeiro start.
-7. **Volume** (opcional agora): clique com o botão direito no canvas (ou `Ctrl/Cmd + K`) →
+7. **Volume** (necessário para guardar as capas enviadas pelo painel): clique com o botão direito no canvas (ou `Ctrl/Cmd + K`) →
    **Volume**, escolha o serviço `cineguia` e use o caminho `/data`. Mantenha
    `RAILWAY_RUN_UID=0` nas variáveis.
 8. **Endereço**: **Settings → Networking → Public Networking → Generate Domain**. Você
@@ -67,8 +67,8 @@ flowchart LR
 
 > [!NOTE]
 > O Volume no plano gratuito e no trial tem 0,5 GB (plano gratuito: 1 volume por projeto).
-> Hoje o CineGuia ainda não grava arquivos no Volume: o envio de capas pelo painel chega na
-> Fase 13. Por isso você pode pular o passo 7 agora e fazê-lo depois, sem perder dados. A
+> As capas enviadas pelo painel (RF19) são gravadas em `/data/uploads`. Sem o Volume elas somem
+> a cada novo deploy; as capas por URL e as capas de demonstração não dependem dele. A
 > Railway monta o Volume só quando o container inicia, nunca durante o build.
 
 ## Variáveis

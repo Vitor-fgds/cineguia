@@ -50,10 +50,10 @@ Tecnológicos" (aba Classificação), ambos em `docs/originais/`. **Categoria** 
 | RNF01 | Publicado na web com endereço público | Executável | Railway (branch `railway`), Fase 12 |
 | RNF02 | Interface simples; busca e filtros na tela inicial | Executável | Hero com busca, gênero e classificação |
 | RNF03 | Celular, tablet e computador | Executável | Breakpoints do protótipo, toque ≥ 44 px, áreas seguras (notch), retrato e paisagem; testes de 320 a 2560 px e zoom de 200% |
-| RNF04 | Páginas principais em até 3 s | Incremento | Divisão por rota, gzip, cache, `lazy` nas capas (Fase 13) |
+| RNF04 | Páginas principais em até 3 s | Incremento | Divisão por rota, gzip, cache, fontes no próprio app, capa do detalhe com prioridade; Lighthouse em `docs/TESTES_NAVEGADORES.md` (Fase 13) |
 | RNF05 | Senhas criptografadas, rotas admin protegidas, HTTPS | Executável | BCrypt, Security, HTTPS da Railway + HSTS |
 | RNF06 | Validação no servidor (SQL Injection e XSS) | Executável | Bean Validation, JPA parametrizado, React escapa, CSP |
-| RNF07 | Chrome, Firefox, Edge e Safari | Incremento | Roteiro de teste manual + Playwright (Fase 13) |
+| RNF07 | Chrome, Firefox, Edge e Safari | Incremento | Roteiro manual + Playwright em `docs/TESTES_NAVEGADORES.md` (Fase 13) |
 | RNF08 | Código em camadas, versionado no Git | Executável | Pacotes por funcionalidade, fluxo de branches |
 | RNF09 | Banco relacional | Executável | PostgreSQL 17 + Flyway |
 
