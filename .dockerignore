@@ -1,0 +1,10 @@
+**/node_modules
+**/target
+**/dist
+**/uploads
+.git
+.env
+.claude
+.idea
+.playwright-mcp
+docs/originais

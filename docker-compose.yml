@@ -1,6 +1,6 @@
 # CineGuia · Docker local
-# Por enquanto só o banco (Fase 1). O serviço "app" entra na Fase 11.
-#   docker compose up -d db     -> PostgreSQL em 127.0.0.1:47432
+#   docker compose up -d --build  -> banco + aplicação em http://localhost:47080
+#   docker compose up -d db       -> só o PostgreSQL em 127.0.0.1:47432 (modo dev)
 # Credenciais vêm do .env (copie de .env.example).
 
 services:
@@ -24,5 +24,38 @@ services:
       retries: 10
       start_period: 10s
 
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    # Dentro do Docker valem estes valores, mesmo que o .env tenha os do modo dev.
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      UPLOAD_DIR: /data/uploads
+      SPRINGDOC_ENABLED: "false"
+    ports:
+      - "127.0.0.1:47080:47080"
+    volumes:
+      - uploads:/data/uploads
+    healthcheck:
+      # A imagem não tem curl nem wget: o bash abre a conexão TCP e lê a resposta.
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/47080 &&
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3 &&
+          grep -q "\"status\":\"UP\"" <&3'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
 volumes:
   pgdata:
+  uploads:
