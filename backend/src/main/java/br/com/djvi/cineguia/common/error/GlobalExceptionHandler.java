@@ -3,6 +3,7 @@ package br.com.djvi.cineguia.common.error;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
+import org.springframework.beans.TypeMismatchException;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -50,6 +51,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 				"O corpo da requisição está vazio ou não é um JSON válido.");
 		problema.setTitle("Requisição inválida");
 		return ResponseEntity.badRequest().body(problema);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException ex, HttpHeaders headers,
+			HttpStatusCode status, WebRequest request) {
+		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+				"O parâmetro '%s' é inválido.".formatted(ex.getPropertyName()));
+		problema.setTitle("Requisição inválida");
+		return ResponseEntity.badRequest().body(problema);
+	}
+
+	@ExceptionHandler(RequisicaoInvalidaException.class)
+	public ProblemDetail requisicaoInvalida(RequisicaoInvalidaException ex) {
+		var problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+		problema.setTitle("Requisição inválida");
+		return problema;
 	}
 
 	@ExceptionHandler(RecursoNaoEncontradoException.class)
