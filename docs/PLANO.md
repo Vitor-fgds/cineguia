@@ -243,7 +243,7 @@ Validação obrigatória: pare o ambiente dev (docker compose stop) e rode num p
 
 ---
 
-## [ ] Fase 12 — Railway · `fase/12-railway`
+## [x] Fase 12 — Railway · `fase/12-railway`
 
 ```
 Fase 12. Use as skills railway-deploy, readme-didatico e insecure-defaults. Confira na documentação atual da Railway (WebFetch em docs.railway.com) as variáveis do PostgreSQL e onde fica cada configuração no painel.

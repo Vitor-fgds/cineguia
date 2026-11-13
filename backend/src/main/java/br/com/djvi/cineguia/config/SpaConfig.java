@@ -1,10 +1,12 @@
 package br.com.djvi.cineguia.config;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
@@ -22,8 +24,14 @@ public class SpaConfig implements WebMvcConfigurer {
 
 	@Override
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
+		// Arquivos de /assets têm hash no nome (Vite): podem ficar em cache por um ano.
+		registry.addResourceHandler("/assets/**")
+				.addResourceLocations("classpath:/static/assets/")
+				.setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
+		// index.html e rotas do React: o navegador revalida sempre e pega o deploy novo.
 		registry.addResourceHandler("/**")
 				.addResourceLocations("classpath:/static/")
+				.setCacheControl(CacheControl.noCache())
 				.resourceChain(true)
 				.addResolver(new PathResourceResolver() {
 					@Override

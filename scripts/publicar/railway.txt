@@ -1,5 +1,8 @@
 # Caminhos copiados da dev para a railway (adaptada à Railway: sem docker-compose; configuração no painel).
-# "origem" ou "origem destino". Revise na Fase 12.
+# "origem" ou "origem destino".
+# Conferido na Fase 12: todos os caminhos existem na dev e os links do README publicado
+# (docs/design) estão na lista. Sem docker-compose.yml nem .env.example: na Railway as
+# variáveis ficam no painel.
 backend
 frontend
 Dockerfile

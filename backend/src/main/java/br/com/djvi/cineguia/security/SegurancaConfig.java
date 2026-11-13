@@ -49,7 +49,9 @@ public class SegurancaConfig {
 				.headers(h -> h
 						.contentSecurityPolicy(csp -> csp.policyDirectives(CSP))
 						.referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-						.frameOptions(f -> f.deny()))
+						.frameOptions(f -> f.deny())
+						// Só é enviado em requisição HTTPS (o proxy da Railway manda X-Forwarded-Proto).
+						.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)))
 				.authorizeHttpRequests(a -> a
 						.dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
 						.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
@@ -57,6 +59,7 @@ public class SegurancaConfig {
 						.requestMatchers("/api/auth/me", "/api/admin/**").authenticated()
 						.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 						.requestMatchers(HttpMethod.GET, "/**").permitAll()
+						.requestMatchers(HttpMethod.HEAD, "/**").permitAll()
 						.anyRequest().denyAll())
 				.oauth2ResourceServer(o -> o
 						.bearerTokenResolver(resolvedorDeCookie())

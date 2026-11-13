@@ -1,5 +1,7 @@
 # Caminhos copiados da dev para a main (só o necessário para rodar com Docker).
-# "origem" ou "origem destino". Revise na Fase 12.
+# "origem" ou "origem destino".
+# Conferido na Fase 12: todos os caminhos existem na dev e os links do README publicado
+# (docs/design, docs/banco, docs/BANCO_DE_DADOS.md) estão na lista.
 backend
 frontend
 Dockerfile

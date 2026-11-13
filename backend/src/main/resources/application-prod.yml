@@ -5,3 +5,10 @@ server:
     include-message: never
     include-stacktrace: never
     include-binding-errors: never
+
+# Swagger nunca é exposto em produção, mesmo que SPRINGDOC_ENABLED=true esteja nas variáveis.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

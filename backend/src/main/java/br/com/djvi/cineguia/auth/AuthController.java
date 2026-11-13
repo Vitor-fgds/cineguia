@@ -3,6 +3,7 @@ package br.com.djvi.cineguia.auth;
 import br.com.djvi.cineguia.auth.dto.AdminResponse;
 import br.com.djvi.cineguia.auth.dto.LoginRequest;
 import br.com.djvi.cineguia.security.CookieSessao;
+import br.com.djvi.cineguia.security.IpCliente;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -23,15 +24,17 @@ public class AuthController {
 
 	private final AuthService service;
 	private final CookieSessao cookies;
+	private final IpCliente ipCliente;
 
-	public AuthController(AuthService service, CookieSessao cookies) {
+	public AuthController(AuthService service, CookieSessao cookies, IpCliente ipCliente) {
 		this.service = service;
 		this.cookies = cookies;
+		this.ipCliente = ipCliente;
 	}
 
 	@PostMapping("/login")
 	public ResponseEntity<AdminResponse> login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
-		var sessao = service.login(req, http.getRemoteAddr());
+		var sessao = service.login(req, ipCliente.de(http));
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE, cookies.criar(sessao.token()).toString())
 				.body(sessao.admin());

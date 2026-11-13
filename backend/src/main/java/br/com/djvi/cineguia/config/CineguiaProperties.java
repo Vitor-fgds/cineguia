@@ -19,7 +19,8 @@ public record CineguiaProperties(
 		boolean seedDemo,
 		boolean cookieSecure,
 		List<String> corsOrigins,
-		@NotBlank String uploadDir) {
+		@NotBlank String uploadDir,
+		String clientIpHeader) {
 
 	public record Admin(@NotBlank String nome, @NotBlank String email, @NotBlank String senha) {
 	}
