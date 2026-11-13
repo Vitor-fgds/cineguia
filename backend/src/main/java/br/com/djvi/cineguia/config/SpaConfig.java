@@ -33,7 +33,7 @@ public class SpaConfig implements WebMvcConfigurer {
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
 		// Capas enviadas (RF19): nome é um UUID que nunca muda de conteúdo, então o cache pode ser longo.
 		registry.addResourceHandler("/uploads/**")
-				.addResourceLocations(Path.of(props.uploadDir()).toAbsolutePath().normalize().toUri().toString())
+				.addResourceLocations(pastaDeUploads())
 				.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic().immutable());
 		// Arquivos de /assets têm hash no nome (Vite): podem ficar em cache por um ano.
 		registry.addResourceHandler("/assets/**")
@@ -58,6 +58,12 @@ public class SpaConfig implements WebMvcConfigurer {
 						return null;
 					}
 				});
+	}
+
+	/** Termina em "/" mesmo que a pasta ainda não exista (Volume da Railway cobre /data no início). */
+	private String pastaDeUploads() {
+		String uri = Path.of(props.uploadDir()).toAbsolutePath().normalize().toUri().toString();
+		return uri.endsWith("/") ? uri : uri + "/";
 	}
 
 	private static boolean ehRotaDoReact(String caminho) {
