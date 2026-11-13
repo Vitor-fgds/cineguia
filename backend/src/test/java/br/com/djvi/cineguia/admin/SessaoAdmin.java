@@ -21,8 +21,12 @@ public final class SessaoAdmin {
 
 	public SessaoAdmin(MockMvc mvc, TokenService tokens, AdministradorRepository administradores)
 			throws Exception {
-		var admin = administradores.findAll().getFirst();
-		this.sessao = new Cookie("CG_SESSAO", tokens.gerar(admin.getId()));
+		this(mvc, tokens, administradores.findAll().getFirst().getId());
+	}
+
+	/** Sessão de um administrador específico (testes com mais de um administrador). */
+	public SessaoAdmin(MockMvc mvc, TokenService tokens, Integer adminId) throws Exception {
+		this.sessao = new Cookie("CG_SESSAO", tokens.gerar(adminId));
 		this.csrf = tokenCsrf(mvc);
 	}
 

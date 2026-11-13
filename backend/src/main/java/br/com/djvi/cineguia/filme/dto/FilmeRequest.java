@@ -1,5 +1,8 @@
 package br.com.djvi.cineguia.filme.dto;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -7,12 +10,14 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
  * Cadastro e edição de filme (RF13, RF15). Limites iguais aos do banco; mensagens do protótipo.
  * A capa aceita {@code https://...} ou um caminho servido pela aplicação ({@code /capas/...},
  * {@code /uploads/...}); {@code http://} não entra porque a CSP só libera imagens por HTTPS.
+ * {@code nota} é opcional: grava a avaliação do administrador logado (RF20); nula retira a dele.
  */
 public record FilmeRequest(
 		@NotBlank(message = "Informe o título do filme.")
@@ -50,7 +55,12 @@ public record FilmeRequest(
 		List<@NotNull(message = "Escolha ao menos um gênero.") Integer> generoIds,
 
 		@NotNull(message = "Escolha uma classificação.")
-		Integer classificacaoId) {
+		Integer classificacaoId,
+
+		@DecimalMin(value = "0.0", message = "A nota vai de 0 a 10, como 8,7.")
+		@DecimalMax(value = "10.0", message = "A nota vai de 0 a 10, como 8,7.")
+		@Digits(integer = 2, fraction = 1, message = "A nota vai de 0 a 10, como 8,7.")
+		BigDecimal nota) {
 
 	/** Tira espaços das pontas antes de validar; plataforma em branco vira nula. */
 	public FilmeRequest {

@@ -46,53 +46,53 @@ class CatalogoIntegracaoTest {
 	void listaTodosOrdenadosPorTituloComOFormatoDoResumo() throws Exception {
 		mvc.perform(get("/api/filmes"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(10)))
-				.andExpect(jsonPath("$[0].titulo").value("A Viagem de Chihiro"))
-				.andExpect(jsonPath("$[0].anoLancamento").value(2001))
-				.andExpect(jsonPath("$[0].imagemUrl").isNotEmpty())
-				.andExpect(jsonPath("$[0].classificacao.nome").value("Livre"))
-				.andExpect(jsonPath("$[0].generos[*].nome").value(contains("Animação", "Aventura")))
-				.andExpect(jsonPath("$[0].sinopse").doesNotExist())
-				.andExpect(jsonPath("$[0].linkStreaming").doesNotExist());
+				.andExpect(jsonPath("$.totalItens").value(10))
+				.andExpect(jsonPath("$.itens[0].titulo").value("A Viagem de Chihiro"))
+				.andExpect(jsonPath("$.itens[0].anoLancamento").value(2001))
+				.andExpect(jsonPath("$.itens[0].imagemUrl").isNotEmpty())
+				.andExpect(jsonPath("$.itens[0].classificacao.nome").value("Livre"))
+				.andExpect(jsonPath("$.itens[0].generos[*].nome").value(contains("Animação", "Aventura")))
+				.andExpect(jsonPath("$.itens[0].sinopse").doesNotExist())
+				.andExpect(jsonPath("$.itens[0].linkStreaming").doesNotExist());
 	}
 
 	@Test
 	void buscaPorTituloIgnoraMaiusculasEContem() throws Exception {
 		mvc.perform(get("/api/filmes").param("q", "cidade"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", hasSize(1)))
-				.andExpect(jsonPath("$[0].titulo").value("Cidade de Deus"));
+				.andExpect(jsonPath("$.itens", hasSize(1)))
+				.andExpect(jsonPath("$.itens[0].titulo").value("Cidade de Deus"));
 	}
 
 	@Test
 	void buscaIgnoraAcentosNosDoisLados() throws Exception {
 		mvc.perform(get("/api/filmes").param("q", "compadecida"))
-				.andExpect(jsonPath("$", hasSize(1)))
-				.andExpect(jsonPath("$[0].titulo").value("O Auto da Compadecida"));
+				.andExpect(jsonPath("$.itens", hasSize(1)))
+				.andExpect(jsonPath("$.itens[0].titulo").value("O Auto da Compadecida"));
 		mvc.perform(get("/api/filmes").param("q", "COMPADECÍDA"))
-				.andExpect(jsonPath("$", hasSize(1)));
+				.andExpect(jsonPath("$.itens", hasSize(1)));
 		mvc.perform(get("/api/filmes").param("q", "ainda estou aqui"))
-				.andExpect(jsonPath("$[0].titulo").value("Ainda Estou Aqui"));
+				.andExpect(jsonPath("$.itens[0].titulo").value("Ainda Estou Aqui"));
 	}
 
 	@Test
 	void buscaSemResultadoOuComCuringaDevolveListaVazia() throws Exception {
 		mvc.perform(get("/api/filmes").param("q", "acao"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", empty()));
+				.andExpect(jsonPath("$.itens", empty()));
 		mvc.perform(get("/api/filmes").param("q", "%"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", empty()));
+				.andExpect(jsonPath("$.itens", empty()));
 		mvc.perform(get("/api/filmes").param("q", "_"))
-				.andExpect(jsonPath("$", empty()));
+				.andExpect(jsonPath("$.itens", empty()));
 		mvc.perform(get("/api/filmes").param("q", "\\"))
-				.andExpect(jsonPath("$", empty()));
+				.andExpect(jsonPath("$.itens", empty()));
 	}
 
 	@Test
 	void buscaEmBrancoEquivaleASemFiltro() throws Exception {
 		mvc.perform(get("/api/filmes").param("q", "   "))
-				.andExpect(jsonPath("$", hasSize(10)));
+				.andExpect(jsonPath("$.totalItens").value(10));
 	}
 
 	@Test
@@ -100,9 +100,9 @@ class CatalogoIntegracaoTest {
 		var drama = generos.findAll().stream().filter(g -> g.getNome().equals("Drama")).findFirst().orElseThrow();
 		mvc.perform(get("/api/filmes").param("genero", drama.getId().toString()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", not(empty())))
-				.andExpect(jsonPath("$[*].generos[*].nome", hasItem("Drama")))
-				.andExpect(jsonPath("$[*].titulo", hasItem("Cidade de Deus")));
+				.andExpect(jsonPath("$.itens", not(empty())))
+				.andExpect(jsonPath("$.itens[*].generos[*].nome", hasItem("Drama")))
+				.andExpect(jsonPath("$.itens[*].titulo", hasItem("Cidade de Deus")));
 	}
 
 	@Test
@@ -111,20 +111,118 @@ class CatalogoIntegracaoTest {
 				.findFirst().orElseThrow();
 		mvc.perform(get("/api/filmes").param("classificacao", c16.getId().toString()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$", not(empty())))
-				.andExpect(jsonPath("$[*].classificacao.nome", everyItem(org.hamcrest.Matchers.is("16 anos"))));
+				.andExpect(jsonPath("$.itens", not(empty())))
+				.andExpect(jsonPath("$.itens[*].classificacao.nome", everyItem(org.hamcrest.Matchers.is("16 anos"))));
 	}
 
 	@Test
-	void maisDeUmFiltroOuParametroInvalidoDevolve400() throws Exception {
-		mvc.perform(get("/api/filmes").param("q", "cidade").param("genero", "1"))
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.detail").value("Use apenas um filtro por vez: busca, gênero ou classificação."));
-		mvc.perform(get("/api/filmes").param("genero", "1").param("classificacao", "1"))
-				.andExpect(status().isBadRequest());
+	void filtrosCombinamPorE() throws Exception {
+		var drama = generoId("Drama");
+		var c16 = classificacaoId("16 anos");
+		var livre = classificacaoId("Livre");
+
+		// Drama (5 filmes) e 16 anos (3 filmes) juntos: só Cidade de Deus e Parasita.
+		mvc.perform(get("/api/filmes").param("genero", drama.toString()).param("classificacao", c16.toString()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalItens").value(2))
+				.andExpect(jsonPath("$.itens[*].titulo").value(contains("Cidade de Deus", "Parasita")));
+
+		// Os três filtros juntos.
+		mvc.perform(get("/api/filmes").param("q", "CIDADE").param("genero", drama.toString())
+				.param("classificacao", c16.toString()))
+				.andExpect(jsonPath("$.itens[*].titulo").value(contains("Cidade de Deus")));
+
+		// Busca + classificação, sem acento.
+		mvc.perform(get("/api/filmes").param("q", "compadecida").param("classificacao", livre.toString()))
+				.andExpect(jsonPath("$.itens[*].titulo").value(contains("O Auto da Compadecida")));
+
+		// Gênero + classificação sem filme em comum, e busca que não casa com o gênero.
+		mvc.perform(get("/api/filmes").param("genero", generoId("Terror").toString())
+				.param("classificacao", livre.toString()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.itens", empty()))
+				.andExpect(jsonPath("$.totalItens").value(0))
+				.andExpect(jsonPath("$.totalPaginas").value(0));
+		mvc.perform(get("/api/filmes").param("q", "cidade").param("genero", generoId("Animação").toString()))
+				.andExpect(jsonPath("$.itens", empty()));
+	}
+
+	@Test
+	void filtroEmBrancoOuInexistenteNaoQuebra() throws Exception {
+		mvc.perform(get("/api/filmes").param("q", "").param("genero", "999999"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.itens", empty()));
 		mvc.perform(get("/api/filmes").param("genero", "abc"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.detail").value("O parâmetro 'genero' é inválido."));
+	}
+
+	@Test
+	void ordenaPorTituloPorPadrao() throws Exception {
+		mvc.perform(get("/api/filmes").param("ordem", "titulo"))
+				.andExpect(jsonPath("$.itens[0].titulo").value("A Viagem de Chihiro"));
+	}
+
+	@Test
+	void ordenaPorNotaDecrescenteComDesempatePorTitulo() throws Exception {
+		// 8,7 Interestelar; 8,6 empatados (Chihiro, Cidade de Deus, Compadecida); depois 8,5 (Casablanca, Parasita).
+		mvc.perform(get("/api/filmes").param("ordem", "nota"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.itens[0].titulo").value("Interestelar"))
+				.andExpect(jsonPath("$.itens[0].nota").value(8.7))
+				.andExpect(jsonPath("$.itens[1].titulo").value("A Viagem de Chihiro"))
+				.andExpect(jsonPath("$.itens[2].titulo").value("Cidade de Deus"))
+				.andExpect(jsonPath("$.itens[3].titulo").value("O Auto da Compadecida"))
+				.andExpect(jsonPath("$.itens[4].titulo").value("Casablanca"))
+				.andExpect(jsonPath("$.itens[5].titulo").value("Parasita"));
+	}
+
+	@Test
+	void ordenaPorAnoDoMaisRecenteParaOMaisAntigo() throws Exception {
+		mvc.perform(get("/api/filmes").param("ordem", "ano").param("tamanho", "50"))
+				.andExpect(jsonPath("$.itens[0].titulo").value("Ainda Estou Aqui"))
+				.andExpect(jsonPath("$.itens[9].titulo").value("Casablanca"));
+	}
+
+	@Test
+	void ordemDesconhecidaDa400() throws Exception {
+		mvc.perform(get("/api/filmes").param("ordem", "xyz"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value("O parâmetro 'ordem' é inválido."));
+	}
+
+	@Test
+	void paginaDe8PorPadraoEResumoTrazNota() throws Exception {
+		mvc.perform(get("/api/filmes"))
+				.andExpect(jsonPath("$.itens", hasSize(8)))
+				.andExpect(jsonPath("$.pagina").value(0))
+				.andExpect(jsonPath("$.tamanho").value(8))
+				.andExpect(jsonPath("$.totalItens").value(10))
+				.andExpect(jsonPath("$.totalPaginas").value(2))
+				.andExpect(jsonPath("$.itens[0].nota").isNumber());
+		mvc.perform(get("/api/filmes").param("pagina", "1"))
+				.andExpect(jsonPath("$.itens", hasSize(2)))
+				.andExpect(jsonPath("$.pagina").value(1));
+	}
+
+	@Test
+	void paginaAlemDoFimDevolveListaVaziaComOsTotais() throws Exception {
+		mvc.perform(get("/api/filmes").param("pagina", "5"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.itens", empty()))
+				.andExpect(jsonPath("$.pagina").value(5))
+				.andExpect(jsonPath("$.totalItens").value(10))
+				.andExpect(jsonPath("$.totalPaginas").value(2));
+	}
+
+	@Test
+	void tamanhoTemMaximoDe50() throws Exception {
+		mvc.perform(get("/api/filmes").param("tamanho", "500"))
+				.andExpect(jsonPath("$.tamanho").value(50))
+				.andExpect(jsonPath("$.itens", hasSize(10)));
+		mvc.perform(get("/api/filmes").param("tamanho", "3").param("pagina", "3"))
+				.andExpect(jsonPath("$.itens", hasSize(1)))
+				.andExpect(jsonPath("$.totalPaginas").value(4));
 	}
 
 	@Test
@@ -137,7 +235,8 @@ class CatalogoIntegracaoTest {
 				.andExpect(jsonPath("$.linkStreaming").value(org.hamcrest.Matchers.startsWith("http")))
 				.andExpect(jsonPath("$.duracaoMin").value(notNullValue()))
 				.andExpect(jsonPath("$.classificacao.id").isNumber())
-				.andExpect(jsonPath("$.generos", not(empty())));
+				.andExpect(jsonPath("$.generos", not(empty())))
+				.andExpect(jsonPath("$.nota").value(8.6));
 	}
 
 	@Test
@@ -169,7 +268,7 @@ class CatalogoIntegracaoTest {
 	@Test
 	void generosVemComQuantidadeDeFilmesIgualAoFiltro() throws Exception {
 		var drama = generos.findAll().stream().filter(g -> g.getNome().equals("Drama")).findFirst().orElseThrow();
-		long esperado = filmes.listarPorGenero(drama.getId()).size();
+		long esperado = filmes.count(FilmeSpecs.temGenero(drama.getId()));
 
 		mvc.perform(get("/api/generos"))
 				.andExpect(status().isOk())
@@ -187,7 +286,7 @@ class CatalogoIntegracaoTest {
 	@Test
 	void classificacoesVemComQuantidadeDeFilmes() throws Exception {
 		var livre = classificacoes.findAll().stream().filter(c -> c.getNome().equals("Livre")).findFirst().orElseThrow();
-		long esperado = filmes.listarPorClassificacao(livre.getId()).size();
+		long esperado = filmes.count(FilmeSpecs.daClassificacao(livre.getId()));
 
 		mvc.perform(get("/api/classificacoes"))
 				.andExpect(status().isOk())
@@ -197,8 +296,17 @@ class CatalogoIntegracaoTest {
 				.andExpect(jsonPath("$[0].qtdFilmes").value((int) esperado));
 	}
 
+	private Integer generoId(String nome) {
+		return generos.findAll().stream().filter(g -> g.getNome().equals(nome)).findFirst().orElseThrow().getId();
+	}
+
+	private Integer classificacaoId(String nome) {
+		return classificacoes.findAll().stream().filter(c -> c.getNome().equals(nome)).findFirst().orElseThrow()
+				.getId();
+	}
+
 	private Integer idDo(String titulo) {
-		return filmes.listarTodos().stream().filter(f -> f.getTitulo().equals(titulo))
+		return filmes.findAll().stream().filter(f -> f.getTitulo().equals(titulo))
 				.findFirst().orElseThrow().getId();
 	}
 }

@@ -5,6 +5,8 @@ import br.com.djvi.cineguia.filme.dto.FilmeRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,19 +28,25 @@ public class FilmeAdminController {
 	}
 
 	@GetMapping("/{id}")
-	public FilmeFormulario formulario(@PathVariable Integer id) {
-		return service.formulario(id);
+	public FilmeFormulario formulario(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
+		return service.formulario(id, adminId(jwt));
 	}
 
 	@PostMapping
-	public ResponseEntity<FilmeFormulario> criar(@Valid @RequestBody FilmeRequest req) {
-		var criado = service.criar(req);
+	public ResponseEntity<FilmeFormulario> criar(@Valid @RequestBody FilmeRequest req,
+			@AuthenticationPrincipal Jwt jwt) {
+		var criado = service.criar(req, adminId(jwt));
 		return ResponseEntity.created(URI.create("/api/admin/filmes/" + criado.id())).body(criado);
 	}
 
 	@PutMapping("/{id}")
-	public FilmeFormulario atualizar(@PathVariable Integer id, @Valid @RequestBody FilmeRequest req) {
-		return service.atualizar(id, req);
+	public FilmeFormulario atualizar(@PathVariable Integer id, @Valid @RequestBody FilmeRequest req,
+			@AuthenticationPrincipal Jwt jwt) {
+		return service.atualizar(id, req, adminId(jwt));
+	}
+
+	private static Integer adminId(Jwt jwt) {
+		return Integer.valueOf(jwt.getSubject());
 	}
 
 	@DeleteMapping("/{id}")
