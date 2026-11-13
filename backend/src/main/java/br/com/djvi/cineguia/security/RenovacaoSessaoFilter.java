@@ -30,7 +30,7 @@ class RenovacaoSessaoFilter extends OncePerRequestFilter {
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
 			FilterChain chain) throws ServletException, IOException {
-		if (precisaRenovar(request)
+		if (podeRenovar(request)
 				&& SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken auth
 				&& tokenAntigo(auth)) {
 			var novo = tokens.gerar(Integer.valueOf(auth.getToken().getSubject()));
@@ -40,7 +40,7 @@ class RenovacaoSessaoFilter extends OncePerRequestFilter {
 	}
 
 	/** O logout apaga o cookie; renovar na mesma resposta o desfaria. */
-	private static boolean precisaRenovar(HttpServletRequest request) {
+	private static boolean podeRenovar(HttpServletRequest request) {
 		return !(HttpMethod.POST.matches(request.getMethod())
 				&& "/api/auth/logout".equals(request.getRequestURI()));
 	}

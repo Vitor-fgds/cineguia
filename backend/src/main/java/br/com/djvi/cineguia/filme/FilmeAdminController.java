@@ -45,13 +45,13 @@ public class FilmeAdminController {
 		return service.atualizar(id, req, adminId(jwt));
 	}
 
-	private static Integer adminId(Jwt jwt) {
-		return Integer.valueOf(jwt.getSubject());
-	}
-
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> excluir(@PathVariable Integer id) {
 		service.excluir(id);
 		return ResponseEntity.noContent().build();
+	}
+
+	private static Integer adminId(Jwt jwt) {
+		return Integer.valueOf(jwt.getSubject());
 	}
 }

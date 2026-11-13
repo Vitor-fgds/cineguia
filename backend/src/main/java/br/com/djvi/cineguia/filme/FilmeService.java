@@ -34,6 +34,8 @@ public class FilmeService {
 	static final int LIMITE_PADRAO = 4;
 	static final int LIMITE_MAXIMO = 12;
 
+	private static final String CAMPOS_INVALIDOS = "Há campos inválidos. Corrija e tente de novo.";
+
 	private final FilmeRepository filmes;
 	private final GeneroRepository generos;
 	private final ClassificacaoRepository classificacoes;
@@ -41,10 +43,10 @@ public class FilmeService {
 
 	public FilmeService(FilmeRepository filmes, GeneroRepository generos,
 			ClassificacaoRepository classificacoes, AvaliacaoRepository avaliacoes) {
-		this.avaliacoes = avaliacoes;
 		this.filmes = filmes;
 		this.generos = generos;
 		this.classificacoes = classificacoes;
+		this.avaliacoes = avaliacoes;
 	}
 
 	/** RF05, RF06, RF09: filtros combinados, ordem fixa (com desempate) e página. */
@@ -87,30 +89,20 @@ public class FilmeService {
 	/** RF13. Valida RN05 e as referências (RN02) antes de gravar. */
 	@Transactional
 	public FilmeFormulario criar(FilmeRequest req, Integer adminId) {
-		short ano = req.anoLancamento().shortValue();
-		exigirTituloLivre(req.titulo(), ano, 0);
+		exigirTituloLivre(req, 0);
 		var classificacao = classificacaoDe(req);
-		var generosDoFilme = generosDe(req);
-
-		var filme = new Filme(req.titulo(), req.sinopse(), req.imagemUrl(), req.linkStreaming(), ano,
+		var filme = new Filme(req.titulo(), req.sinopse(), req.imagemUrl(), req.linkStreaming(), anoDe(req),
 				classificacao);
-		filme.atualizar(req.titulo(), req.sinopse(), req.imagemUrl(), req.linkStreaming(), req.plataforma(),
-				ano, duracaoDe(req), classificacao, generosDoFilme);
-		return formularioAvaliado(gravar(filme, req.titulo(), ano), req.nota(), adminId);
+		return preencherEGravar(filme, req, classificacao, adminId);
 	}
 
 	/** RF15. O próprio filme não conta como duplicado. */
 	@Transactional
 	public FilmeFormulario atualizar(Integer id, FilmeRequest req, Integer adminId) {
 		var filme = buscar(id);
-		short ano = req.anoLancamento().shortValue();
-		exigirTituloLivre(req.titulo(), ano, id);
+		exigirTituloLivre(req, id);
 		var classificacao = classificacaoDe(req);
-		var generosDoFilme = generosDe(req);
-
-		filme.atualizar(req.titulo(), req.sinopse(), req.imagemUrl(), req.linkStreaming(), req.plataforma(),
-				ano, duracaoDe(req), classificacao, generosDoFilme);
-		return formularioAvaliado(gravar(filme, req.titulo(), ano), req.nota(), adminId);
+		return preencherEGravar(filme, req, classificacao, adminId);
 	}
 
 	/** RF16. A confirmação (RN07) é do cliente. */
@@ -130,43 +122,54 @@ public class FilmeService {
 		return formulario(filme.getId(), adminId);
 	}
 
-	private Filme gravar(Filme filme, String titulo, short ano) {
+	/** Copia o pedido para o filme (os gêneros são conferidos aqui), grava e aplica a nota do administrador. */
+	private FilmeFormulario preencherEGravar(Filme filme, FilmeRequest req, Classificacao classificacao,
+			Integer adminId) {
+		var generosDoFilme = generosDe(req);
+		filme.atualizar(req.titulo(), req.sinopse(), req.imagemUrl(), req.linkStreaming(), req.plataforma(),
+				anoDe(req), duracaoDe(req), classificacao, generosDoFilme);
+		return formularioAvaliado(gravar(filme), req.nota(), adminId);
+	}
+
+	private Filme gravar(Filme filme) {
 		try {
 			return filmes.saveAndFlush(filme);
 		} catch (DataIntegrityViolationException e) {
 			// Corrida: outro pedido gravou o mesmo título+ano entre a checagem e o INSERT/UPDATE.
-			throw tituloRepetido(titulo, ano, e);
+			var erro = tituloRepetido(filme.getAnoLancamento());
+			erro.initCause(e);
+			throw erro;
 		}
 	}
 
-	private void exigirTituloLivre(String titulo, short ano, Integer ignorarId) {
-		if (filmes.existeTituloAno(titulo, ano, ignorarId)) {
-			throw tituloRepetido(titulo, ano, null);
+	private void exigirTituloLivre(FilmeRequest req, Integer ignorarId) {
+		if (filmes.existeTituloAno(req.titulo(), anoDe(req), ignorarId)) {
+			throw tituloRepetido(anoDe(req));
 		}
 	}
 
-	private static ConflitoException tituloRepetido(String titulo, short ano, Throwable causa) {
+	private static ConflitoException tituloRepetido(short ano) {
 		var mensagem = "Já existe um filme com este título e o ano %d no catálogo.".formatted(ano);
-		var erro = new ConflitoException(mensagem, Map.of("titulo", mensagem));
-		if (causa != null) {
-			erro.initCause(causa);
-		}
-		return erro;
+		return new ConflitoException(mensagem, Map.of("titulo", mensagem));
 	}
 
 	private Classificacao classificacaoDe(FilmeRequest req) {
 		return classificacoes.findById(req.classificacaoId())
-				.orElseThrow(() -> new RequisicaoInvalidaException("Há campos inválidos. Corrija e tente de novo.",
+				.orElseThrow(() -> new RequisicaoInvalidaException(CAMPOS_INVALIDOS,
 						Map.of("classificacaoId", "Classificação não encontrada.")));
 	}
 
 	private Set<Genero> generosDe(FilmeRequest req) {
 		var encontrados = generos.findAllById(req.generoIds());
 		if (encontrados.size() != req.generoIds().size()) {
-			throw new RequisicaoInvalidaException("Há campos inválidos. Corrija e tente de novo.",
+			throw new RequisicaoInvalidaException(CAMPOS_INVALIDOS,
 					Map.of("generoIds", "Gênero não encontrado."));
 		}
 		return new LinkedHashSet<>(encontrados);
+	}
+
+	private static short anoDe(FilmeRequest req) {
+		return req.anoLancamento().shortValue();
 	}
 
 	private static Short duracaoDe(FilmeRequest req) {

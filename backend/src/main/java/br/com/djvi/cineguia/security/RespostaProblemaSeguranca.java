@@ -13,6 +13,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.WebUtils;
 import tools.jackson.databind.json.JsonMapper;
 
 /** 401 e 403 do Spring Security em JSON {@code application/problem+json}, nunca redirect. */
@@ -31,7 +32,7 @@ public class RespostaProblemaSeguranca implements AuthenticationEntryPoint, Acce
 	public void commence(HttpServletRequest request, HttpServletResponse response,
 			AuthenticationException ex) throws IOException {
 		// Se veio um cookie (inválido ou expirado), apaga: o navegador não o reenvia à toa.
-		if (temCookieDeSessao(request)) {
+		if (WebUtils.getCookie(request, CookieSessao.NOME) != null) {
 			response.addHeader(HttpHeaders.SET_COOKIE, cookies.apagar().toString());
 		}
 		escrever(request, response, HttpStatus.UNAUTHORIZED, "Não autenticado",
@@ -44,23 +45,10 @@ public class RespostaProblemaSeguranca implements AuthenticationEntryPoint, Acce
 		if (ex instanceof CsrfException) {
 			escrever(request, response, HttpStatus.FORBIDDEN, "Token CSRF inválido",
 					"Token CSRF ausente ou inválido. Recarregue a página e tente de novo.");
-			return;
+		} else {
+			escrever(request, response, HttpStatus.FORBIDDEN, "Acesso negado",
+					"Você não tem permissão para esta ação.");
 		}
-		escrever(request, response, HttpStatus.FORBIDDEN, "Acesso negado",
-				"Você não tem permissão para esta ação.");
-	}
-
-	private static boolean temCookieDeSessao(HttpServletRequest request) {
-		var recebidos = request.getCookies();
-		if (recebidos == null) {
-			return false;
-		}
-		for (var c : recebidos) {
-			if (CookieSessao.NOME.equals(c.getName())) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	private void escrever(HttpServletRequest request, HttpServletResponse response, HttpStatus status,

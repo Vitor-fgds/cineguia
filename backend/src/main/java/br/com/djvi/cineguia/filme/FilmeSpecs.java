@@ -1,6 +1,7 @@
 package br.com.djvi.cineguia.filme;
 
 import br.com.djvi.cineguia.genero.Genero;
+import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
 
 /** Filtros combináveis do catálogo (RF05). Filtro vazio não restringe nada. */
@@ -17,7 +18,7 @@ final class FilmeSpecs {
 		var padrao = "%" + escaparCuringas(termo.strip()) + "%";
 		return (root, query, cb) -> cb.like(
 				cb.function("f_unaccent", String.class, cb.lower(root.get("titulo"))),
-				cb.function("f_unaccent", String.class, cb.literal(padrao.toLowerCase(java.util.Locale.ROOT))),
+				cb.function("f_unaccent", String.class, cb.literal(padrao.toLowerCase(Locale.ROOT))),
 				'\\');
 	}
 
